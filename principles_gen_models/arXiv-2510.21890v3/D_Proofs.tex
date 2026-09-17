@@ -801,6 +801,12 @@ and Bayes' rule, we obtain
 \begin{align*}
 \nabla_{\rvx_t}\log p_t(\rvx_t)
 &=
+\nk{\frac{\int p_t(\rvx_t|\rvx_0)\,\nabla_{\rvx_t}\log p_t(\rvx_t|\rvx_0)\,p_{\text{data}}(\rvx_0)\,\diff\rvx_0}
+{\int p_t(\rvx_t|\rvx_0)\,p_{\text{data}}(\rvx_0)\,\diff\rvx_0}} \\
+&=
+\nk{\frac{\int p(\rvx_0|\rvx_t)\,p_t(\rvx_t)\,\nabla_{\rvx_t}\log p_t(\rvx_t|\rvx_0)\,\diff\rvx_0}
+{\int p(\rvx_0|\rvx_t)\,p_t(\rvx_t)\,\diff\rvx_0}} \\
+&=
 \int
 p(\rvx_0|\rvx_t)
 \nabla_{\rvx_t}\log p_t(\rvx_t|\rvx_0)

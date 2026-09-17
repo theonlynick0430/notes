@@ -975,6 +975,10 @@ where $\rvx_0 \sim p_{\mathrm{data}}$. \Cref{eq:conti-dsm_loss-real} can be inte
 
 \nkh{Similar to} the result in Theorem~\ref{thm:sm-dsm}, the minimizer of \Cref{eq:conti-dsm_loss-real} is uniquely determined as follows:
 
+\begin{nknote}
+Theorem~\ref{thm:sm-dsm} already implies this minimizer. The proposition below instead minimizes $\mathcal{L}_{\text{DSM}}$ directly, without comparing losses, because its intermediate step is the one reused for flow-based models in \Cref{subsec:lesson-score}.
+\end{nknote}
+
 \proppp{Minimizer of DSM}{dsm-minimizer}{
 The minimizer $\mathbf{s}^*$ satisfies
 \begin{align}\label{eq:optimal-score}
