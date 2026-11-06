@@ -610,7 +610,7 @@ We verify the marginal distributions using the forward-running reverse clock
 \[
 s:=T-t.
 \]
-\nk{(a change of variables so that both SDEs are integrated forward, from $0$ to $T$)}
+\nk{This is a change of variables so that both SDEs are integrated forward, from $0$ to $T$. The Fokker--Planck equation requires the SDE to run forward in time: when we set $\diff\rvw_t^\top\diff\rvw_t=\diff t\,\rmI$ in its derivation, we assume $\diff t>0$.}
 Define
 \[
 \nkhm{\rvy(s):=\bar\rvx(T-s)},
@@ -882,11 +882,11 @@ the change-of-variables formula for normalizing flows (\Cref{eq:nf-change-of-var
     &= \log p_t(\rvz_t) - \Tr\Big(\log(\rmI + \Delta t \nabla_{\rvz} \rmF(\rvz_t, t)) \Big) \\
     &= \log p_t(\rvz_t) - \Delta t  \Tr\big(\nabla_{\rvz} \rmF(\rvz_t, t)\big) + \mathcal{O}(\Delta t^2),
 \end{align*}
-where we used $\log \det = \Tr \log$ and the expansion for small $\Delta t$.
-Taking the limit $\Delta t \to 0$ yields the continuous-time differential equation for the log-density. Indeed, the same trick is applied in \Cref{eq:log-det-tr}.
+where we \nkh{used $\log \det = \Tr \log$} and the \nkh{expansion} for small $\Delta t$. \nk{The expansion keeps the first term of the power series $\log(\rmI+\rmA)=\rmA-\tfrac12\rmA^2+\cdots$ with $\rmA=\Delta t\,\nabla_{\rvz}\rmF$.}
+\nkh{Taking the} limit \nkh{$\Delta t \to 0$} yields the continuous-time differential equation for the log-density. Indeed, the same trick is applied in \Cref{eq:log-det-tr}.
 
 \vspace{0.3cm}
-\textbfs{Approach 2: Continuity Equation. } We can also leverage the continuity equation, which essentially serves as the change-of-variables formula:
+\textbfs{Approach 2: Continuity Equation. } We can also \nkh{leverage} the \nkh{continuity equation,} which essentially serves as the change-of-variables formula:
 \[
 \partial_t p(\rvz,t) = - \nabla_{\rvz} \cdot \big(\rmF(\rvz,t) p(\rvz,t)\big).
 \]
@@ -894,7 +894,7 @@ Expanding the divergence,
 \[
 \partial_t p = - \big( (\nabla_{\rvz} \cdot \rmF) p + \rmF \cdot \nabla_{\rvz} p \big).
 \]
-Along trajectories $\rvz(t)$ satisfying $\frac{\diff \rvz}{\diff t} = \rmF(\rvz(t), t)$, the total time derivative is
+Along trajectories $\rvz(t)$ satisfying $\frac{\diff \rvz}{\diff t} = \rmF(\rvz(t), t)$, the \nkh{total time derivative} is
 \begin{align*}
 \frac{\diff}{\diff t} p(\rvz(t), t) 
 &= \nabla_{\rvz} p \cdot \frac{\diff \rvz}{\diff t} + \partial_t p \\
@@ -929,14 +929,14 @@ This gives the density at $\mathbf{x}$ and time $t$ of particles that started fr
 
 
 \paragraph{\textit{Informal Proof:}} \textbfs{Sufficient Condition: $p_t^{\mathrm{fwd}} = p_t$ $\Rightarrow$ Continuity Equation. }
-In \Cref{subsec:cov-continuity-eq} we obtained a \emph{strong solution} of the continuity equation by taking the continuous time limit of the discrete change of variable formula. In that approach, the density $p_t$ is assumed smooth enough that all derivatives exist classically and the PDE holds pointwise. Here, we offer a complementary derivation in the \emph{weak sense}: the continuity equation is imposed only after integrating against arbitrary smooth test functions, which relaxes the regularity requirements on both $p_t$ and the velocity field $\mathbf{v}_t$. This weak formulation is not only more rigorous since it accommodates less regular solutions but is also the standard framework in PDE theory and numerical analysis.
+In \Cref{subsec:cov-continuity-eq} we obtained a \emph{\nkh{strong solution}} of the continuity equation by taking the continuous time limit of the discrete change of variable formula. In that approach, the \nkh{density $p_t$} is \nkh{assumed smooth enough that all derivatives} \nkh{exist classically} and the PDE holds pointwise. \nkh{Here,} we offer a complementary derivation in the \emph{\nkh{weak sense}}: the continuity equation is imposed only after \nkh{integrating against arbitrary smooth test functions}, which \nkh{relaxes the} \nkh{regularity requirements on} both \nkh{$p_t$ and} the velocity field $\mathbf{v}_t$. This \nkh{weak formulation is} not only \nkh{more rigorous} since it accommodates less regular solutions but is also the standard framework in PDE theory and numerical analysis.
 
 
-For any smooth test function $ \varphi(\mathbf{x}) $ with compact support, the pushforward property gives:
+\nkh{For any smooth test function $ \varphi(\mathbf{x}) $} with compact support, the pushforward property gives:
 \begin{align*}
     \int p_t^{\mathrm{fwd}}(\mathbf{x}) \varphi(\mathbf{x})  \diff\mathbf{x} &= \int p_0(\bm{\Psi}_t^{-1}(\mathbf{x})) \left| \det\left( \nabla \bm{\Psi}_t^{-1}(\mathbf{x}) \right) \right| \varphi(\mathbf{x}) \diff\mathbf{x}\\ &=  \int p_0(\mathbf{y}) \varphi(\bm{\Psi}_t(\mathbf{y})) \diff\mathbf{y},
 \end{align*}
-where the second equality follows from the change of variables $ \mathbf{x} = \bm{\Psi}_t(\mathbf{y}) $, with $ \diff\mathbf{y} = \left| \det\left( \nabla \bm{\Psi}_t^{-1}(\mathbf{x}) \right) \right| \diff\mathbf{x} $.
+where the second equality \nkh{follows from} the \nkh{change of variables $ \mathbf{x} = \bm{\Psi}_t(\mathbf{y}) $,} with $ \diff\mathbf{y} = \left| \det\left( \nabla \bm{\Psi}_t^{-1}(\mathbf{x}) \right) \right| \diff\mathbf{x} $.
 
 
 Differentiate both sides with respect to $ t $:
@@ -954,7 +954,7 @@ On the right-hand side:
 \int p_0(\mathbf{y}) \nabla \varphi(\bm{\Psi}_t(\mathbf{y})) \cdot \mathbf{v}_t(\bm{\Psi}_t(\mathbf{y})) \diff\mathbf{y},
 \]
 since $ \frac{\partial \bm{\Psi}_t}{\partial t}(\mathbf{y}) = \mathbf{v}_t(\bm{\Psi}_t(\mathbf{y})) $.
-Change variables to $ \mathbf{x} = \bm{\Psi}_t(\mathbf{y}) $, so 
+\nkh{Change variables to $ \mathbf{x} = \bm{\Psi}_t(\mathbf{y}) $,} so 
 \[
 \diff\mathbf{y} = \left| \det\left( \nabla \bm{\Psi}_t^{-1}(\mathbf{x}) \right) \right| \diff\mathbf{x} ,
 \]
@@ -967,7 +967,7 @@ Thus, the right-hand side becomes:
 \int p_t^{\mathrm{fwd}}(\mathbf{x}) \nabla \varphi(\mathbf{x}) \cdot \mathbf{v}_t(\mathbf{x}) \diff\mathbf{x}.
 \]
 
-Apply integration by parts, using the compact support of $ \varphi $:
+\nkh{Apply integration by parts, using} the \nkh{compact support of $ \varphi $:}
 \[
 \int p_t^{\mathrm{fwd}}(\mathbf{x}) \nabla \varphi(\mathbf{x}) \cdot \mathbf{v}_t(\mathbf{x}) \diff\mathbf{x} = -\int \varphi(\mathbf{x}) \nabla \cdot (p_t^{\mathrm{fwd}}(\mathbf{x}) \mathbf{v}_t(\mathbf{x})) \diff\mathbf{x}.
 \]
@@ -975,31 +975,31 @@ Equating both sides:
 \[
 \int \left[ \frac{\partial p_t^{\mathrm{fwd}}}{\partial t}(\mathbf{x}) + \nabla \cdot (p_t^{\mathrm{fwd}}(\mathbf{x}) \mathbf{v}_t(\mathbf{x})) \right] \varphi(\mathbf{x}) \diff\mathbf{x} = 0.
 \]
-Since $ \varphi $ is arbitrary, we conclude:
+\nkh{Since $ \varphi $ is arbitrary}, we conclude:
 \[
 \frac{\partial p_t^{\mathrm{fwd}}}{\partial t} + \nabla \cdot (p_t^{\mathrm{fwd}} \mathbf{v}_t) = 0.
 \]
-Given $ p_t^{\mathrm{fwd}} = p_t $, this implies:
+\nkh{Given $ p_t^{\mathrm{fwd}} = p_t $}, this implies:
 \[
 \frac{\partial p_t}{\partial t} + \nabla \cdot (p_t \mathbf{v}_t) = 0.
 \]
 
 
-\textbfs{Necessary Condition: Continuity Equation $ \Rightarrow p_t^{\mathrm{fwd}} = p_t $.} Suppose $ p_t $ satisfies the continuity equation:
+\textbfs{Necessary Condition: Continuity Equation $ \Rightarrow p_t^{\mathrm{fwd}} = p_t $.} \nkh{Suppose $ p_t $} \nkh{satisfies} the \nkh{continuity equation:}
 \[
 \frac{\partial p_t}{\partial t} + \nabla \cdot (p_t \mathbf{v}_t) = 0,
 \]
-with the initial condition $ p_0(\mathbf{x}) = p_{\mathrm{data}}(\mathbf{x}) $. We know $ p_t^{\mathrm{fwd}} $ satisfies the same continuity equation, as shown above, and:
+with the initial condition $ p_0(\mathbf{x}) = p_{\mathrm{data}}(\mathbf{x}) $. We know \nkh{$ p_t^{\mathrm{fwd}} $ satisfies} the \nkh{same} continuity \nkh{equation, as shown above}, and:
 \[
-p_0^{\mathrm{fwd}}(\mathbf{x}) = p_0(\bm{\Psi}_0^{-1}(\mathbf{x})) \left| \det\left( \nabla \bm{\Psi}_0^{-1}(\mathbf{x}) \right) \right| = p_0(\mathbf{x}),
+p_0^{\mathrm{fwd}}(\mathbf{x}) = p_0(\bm{\Psi}_0^{-1}(\mathbf{x})) \left| \det\left( \nabla \bm{\Psi}_0^{-1}(\mathbf{x}) \right) \right| \nk{= p_0(\mathbf{x})\,\big|\det \rmI\big|} = p_0(\mathbf{x}),
 \]
-since $ \bm{\Psi}_0(\mathbf{x}) = \mathbf{x} $. Thus, both densities share the same initial condition $ p_0 = p_{\mathrm{data}} $.
+since $ \bm{\Psi}_0(\mathbf{x}) = \mathbf{x} $. \nkh{Thus}, both densities share the \nkh{same initial condition} $ p_0 = p_{\mathrm{data}} $.
 
-The continuity equation can be rewritten as:
+The \nkh{continuity equation} can be rewritten as:
 \[
 \frac{\partial p}{\partial t} + \mathbf{v}_t \cdot \nabla p + p \nabla \cdot \mathbf{v}_t = 0.
 \]
-This is a first-order linear PDE. Assuming $ \mathbf{v}_t $ is continuously differentiable and globally Lipschitz, and $ p_t $ is sufficiently smooth, the method of characteristics guarantees a unique solution in the space of smooth functions. Since $ p_t $ and $ p_t^{\mathrm{fwd}} $ satisfy the same PDE and initial condition, we conclude:
+This \nkh{is a first-order linear PDE.} \nkh{Assuming $ \mathbf{v}_t $} is \nkh{continuously differentiable} and \nkh{globally Lipschitz}, and \nkh{$ p_t $ is sufficiently smooth}, the \nkh{method of characteristics} \nkh{guarantees} a \nkh{unique solution} in the space of smooth functions. Since $ p_t $ and $ p_t^{\mathrm{fwd}} $ satisfy the same PDE and initial condition, we conclude:
 \[
 p_t(\mathbf{x}) = p_t^{\mathrm{fwd}}(\mathbf{x})
 \]

@@ -22,8 +22,10 @@ Be concise in every report: tables and one-liners, no narration.
 3. **Formal explanations get a \textit{Proof.} block**, ending with $\blacksquare$ — never a "Why?" label. Standalone blocks are only for self-contained lemmas/proofs the text doesn't already contain.
 4. **Minimize words in derivations.** Prefer chains of math; add prose only where a step is genuinely confusing. A trailing half-sentence naming the facts used beats interleaved narration.
 5. **Never abridge his derivations.** Every step from the handwritten chain goes in, in his order (only slips corrected, each mentioned in one line of the report).
+6. **Label equalities with the fact used**, on the sign itself: `\overset{(\ref{eq:...})}{=}` (not `\eqref`, which cleveref expands to the word "equation"), `\overset{\text{Bayes}}{=}`, `\overset{\text{L1}}{=}`, rather than a trailing "using (5.2.9) in the second line". Write every term out and show cancellations explicitly (`\cancel{}` is loaded) instead of saying "the terms cancel". (Nikhil, 2026-11-05.)
 
-- Done: Ch.2 (Variational: VAEs→DDPMs), Ch.3 (Score-Based: EBMs→NCSN), Ch.4 (Score SDE), Appendix B, Appendix C, D.1/D.2.1 (earlier session), D.2.3, D.2.4, D.2.5. Pattern for the rest is identical.
+- Done: Ch.2 (Variational: VAEs→DDPMs), Ch.3 (Score-Based: EBMs→NCSN), Ch.4 (Score SDE), Ch.5 (Flow-Based: NFs→FM, 2026-10-13; incl. two new Nikhil-supplied notes in §5.3.5 and §5.4.2), Appendix B, Appendix C, D.1/D.2.1 (earlier session), D.2.3, D.2.4, D.2.5. Pattern for the rest is identical.
+- Pitfall: the Write tool strips trailing spaces, and the authors' tex has many trailing-space line ends — anchor on single lines without the line end, never on multi-line spans that end in a space.
 - Pitfall: `\ref`/`\Cref` and `\underline` inside `\nkh{...}` break soul — keep refs and underlined text outside the highlight.
 - Pitfall: curly quotes/apostrophes (’) inside `\nkh{...}` break soul under inputenc — use ASCII ' inside highlights. Deterministic-analog / divergence-theorem notes now live in Appendix E — skip them when they appear in the margins.
 

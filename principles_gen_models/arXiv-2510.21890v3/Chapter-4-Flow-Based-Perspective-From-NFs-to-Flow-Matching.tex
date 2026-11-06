@@ -248,12 +248,12 @@ NFs enable flexible and tractable probability density estimation by applying a s
 
 \subsection{Normalizing Flows}
 
-NFs~\citep{rezende2015variational} model a complex data distribution $p_{\text{data}}(\rvx)$ by transforming a simple prior $p_{\text{prior}}(\rvz)$ (e.g., standard Gaussian $\mathcal{N}(\bm{0}, \rmI)$) via an invertible mapping
+\nkh{NFs}~\citep{rezende2015variational} \nkh{model} a complex data distribution $p_{\text{data}}(\rvx)$ \nkh{by transforming a} simple \nkh{prior $p_{\text{prior}}(\rvz)$} (e.g., standard Gaussian $\mathcal{N}(\bm{0}, \rmI)$) \nkh{via} an \nkh{invertible mapping}
 \[
 \rvf_{\bm{\phi}}: \mathbb{R}^D \to \mathbb{R}^D,
 \]
 with $\rvx = \rvf_{\bm{\phi}}(\rvz)$ and $\rvz \sim p_{\text{prior}}$. Here, $\rvx$ and $\rvz$ share the same dimension.
-Using the change-of-variables formula in \Cref{eq:nf-change-of-var}, the model likelihood is\footnote{If the map is further constrained to be the gradient of a convex potential,
+\nkh{Using} the \nkh{change-of-variables formula} in \Cref{eq:nf-change-of-var}, the model likelihood is\footnote{If the map is further constrained to be the gradient of a convex potential,
 $\rvf_\bphi = \nabla \psi_\bphi$ with $\psi_\bphi$ convex, then
 \Cref{eq:nf-change-of-var-log} reduces to the Monge--Ampère
 relation in \Cref{eq:monge-ampere}.
@@ -283,7 +283,7 @@ Computing the Jacobian determinant in \Cref{eq:nf-change-of-var-log} can be cost
 A single complex invertible network can be expensive due to its Jacobian determinant. Conversely, simple transforms (e.g., linear) are efficient but lack expressivity.
 
 
-To balance this, NFs employ a sequence of $L$ trainable invertible mappings $\{\rvf_k\}_{k=0}^{L-1}$, each with efficiently computable Jacobians:
+To balance this, NFs employ a \nkh{sequence of $L$ trainable invertible mappings $\{\rvf_k\}_{k=0}^{L-1}$}, each \nkh{with efficiently computable Jacobians:}
 \[
 \rvf_{\bm{\phi}} = \rvf_{L-1} \circ \rvf_{L-2} \circ \cdots \circ \rvf_0.
 \]
@@ -377,15 +377,59 @@ determinant has the simple form
 \right|,
 \]
 making the change-of-variables computation efficient.
+\begin{nknote}
+\noindent\textit{Lemma.} For $\rvx,\rvy\in\mathbb{R}^D$, $\det(\rmI+\rvx\rvy^\top)=1+\rvy^\top\rvx$.
+
+\noindent\textit{Proof.} Multiplying out the block matrices,
+\[
+\begin{pmatrix}\rmI&\mathbf{0}\\ \rvy^\top&1\end{pmatrix}
+\begin{pmatrix}\rmI+\rvx\rvy^\top&\rvx\\ \mathbf{0}&1\end{pmatrix}
+\begin{pmatrix}\rmI&\mathbf{0}\\ -\rvy^\top&1\end{pmatrix}
+=
+\begin{pmatrix}\rmI&\mathbf{0}\\ \rvy^\top&1\end{pmatrix}
+\begin{pmatrix}\rmI&\rvx\\ -\rvy^\top&1\end{pmatrix}
+=
+\begin{pmatrix}\rmI&\rvx\\ \mathbf{0}&\rvy^\top\rvx+1\end{pmatrix}.
+\]
+The two outer factors are unit triangular with determinant $1$, so taking determinants of both sides,
+\[
+\det(\rmI+\rvx\rvy^\top)
+=\det\begin{pmatrix}\rmI&\rvx\\ \mathbf{0}&\rvy^\top\rvx+1\end{pmatrix}
+=1+\rvy^\top\rvx. \qquad\blacksquare
+\]
+
+\noindent\textit{Proof of the planar-flow determinant.} By the chain rule,
+\[
+\frac{\partial\rvf}{\partial\rvz}
+=\rmI+\rvu\,h'(\rvw^\top\rvz+b)\,\frac{\partial}{\partial\rvz}(\rvw^\top\rvz)
+=\rmI+h'(\rvw^\top\rvz+b)\,\rvu\rvw^\top,
+\]
+so by the lemma with $\rvx=h'(\rvw^\top\rvz+b)\,\rvu$ and $\rvy=\rvw$,
+\[
+\det\frac{\partial\rvf}{\partial\rvz}
+=\det\big(\rmI+h'(\rvw^\top\rvz+b)\,\rvu\rvw^\top\big)
+=1+h'(\rvw^\top\rvz+b)\,\rvw^\top\rvu. \qquad\blacksquare
+\]
+\end{nknote}
 
 \subparagraph{Residual Flows:}
 Define the transform $\rvf$ as
 \begin{align}\label{eq:residual-flow}
 \rvf(\rvz) = \rvz + \rvv(\rvz),
 \end{align}
-with $\rvv$ contractive (Lipschitz constant $< 1$). This ensures invertibility via the Banach fixed-point theorem.
+with \nkh{$\rvv$ contractive} (Lipschitz constant $< 1$). This \nkh{ensures invertibility via the Banach fixed-point theorem}.
+\begin{nknote}
+\noindent\textit{Proof.} Fix $\rvy$ and set $T_{\rvy}(\rvz):=\rvy-\rvv(\rvz)$, so that $\rvf(\rvz)=\rvy$ if and only if $T_{\rvy}(\rvz)=\rvz$. For any $\rvz_1,\rvz_2$,
+\[
+\|T_{\rvy}(\rvz_1)-T_{\rvy}(\rvz_2)\|
+=\|(\rvy-\rvv(\rvz_1))-(\rvy-\rvv(\rvz_2))\|
+=\|\rvv(\rvz_1)-\rvv(\rvz_2)\|
+\le L\,\|\rvz_1-\rvz_2\|,
+\]
+with $L<1$ since $\rvv$ is contractive. By the Banach fixed-point theorem $T_{\rvy}$ has a unique fixed point, so $\rvf(\rvz)=\rvy$ has a unique solution $\rvz$ for every $\rvy$, i.e., $\rvf$ is invertible. \hfill$\blacksquare$
+\end{nknote}
 
-The log-determinant of the Jacobian reduces to a trace expansion:
+The \nkh{log-determinant of the} Jacobian \nkh{reduces to} a \nkh{trace expansion:}
 \begin{align}\label{eq:log-det-tr}
     \log \Bigg|\det \frac{\partial \rvf(\rvz)}{\partial \rvz} \Bigg| &= \log \left( \det \frac{\partial \rvf(\rvz)}{\partial \rvz} \right) \nonumber\\
     &= \Tr\left(\log\left(\frac{\partial \rvf(\rvz)}{\partial \rvz}\right)\right) \nonumber\\
@@ -393,9 +437,44 @@ The log-determinant of the Jacobian reduces to a trace expansion:
     &= \sum_{k=1}^{\infty} \frac{(-1)^{k+1}}{k} \Tr\left(\left(\frac{\partial \rvv(\rvz)}{\partial \rvz}\right)^k\right),
 \end{align}
 making evaluation efficient via trace estimators~\citep{hutchinson1989stochastic}.
+\begin{nknote}
+\noindent\textit{Lemma 1.} For any convergent matrix power series $f(\rmA)=\sum_{n\ge0}c_n\rmA^n$ and invertible $\rmQ$, $f(\rmQ^{-1}\rmA\rmQ)=\rmQ^{-1}f(\rmA)\rmQ$.
+
+\noindent\textit{Proof.} If $(\rmQ^{-1}\rmA\rmQ)^{n-1}=\rmQ^{-1}\rmA^{n-1}\rmQ$, then $(\rmQ^{-1}\rmA\rmQ)^{n}=\rmQ^{-1}\rmA^{n-1}\rmQ\,\rmQ^{-1}\rmA\rmQ=\rmQ^{-1}\rmA^{n}\rmQ$, so by induction $(\rmQ^{-1}\rmA\rmQ)^n=\rmQ^{-1}\rmA^n\rmQ$ for all $n$. Hence
+\[
+f(\rmQ^{-1}\rmA\rmQ)=\sum_{n\ge0}c_n(\rmQ^{-1}\rmA\rmQ)^n=\sum_{n\ge0}c_n\rmQ^{-1}\rmA^n\rmQ=\rmQ^{-1}f(\rmA)\rmQ. \qquad\blacksquare
+\]
+
+\noindent\textit{Lemma 2 (the trace is cyclic).} For $n\ge2$, $\Tr(\rmX_1\cdots\rmX_n)=\Tr(\rmX_n\rmX_1\cdots\rmX_{n-1})=\Tr(\rmX_2\cdots\rmX_n\rmX_1)$.
+
+\noindent\textit{Proof for $n=3$.}
+\begin{align*}
+\Tr(\rmX_1\rmX_2\rmX_3)
+&=\sum_i(\rmX_1\rmX_2\rmX_3)_{ii}
+=\sum_i\sum_j\sum_k(\rmX_1)_{ij}(\rmX_2)_{jk}(\rmX_3)_{ki}\\
+&=\sum_k\sum_i\sum_j(\rmX_3)_{ki}(\rmX_1)_{ij}(\rmX_2)_{jk}=\Tr(\rmX_3\rmX_1\rmX_2)\\
+&=\sum_j\sum_k\sum_i(\rmX_2)_{jk}(\rmX_3)_{ki}(\rmX_1)_{ij}=\Tr(\rmX_2\rmX_3\rmX_1). \qquad\blacksquare
+\end{align*}
+
+\noindent\textit{Proof of $\log\det\rmJ=\Tr(\log\rmJ)$ in \Cref{eq:log-det-tr}.} Let $\rmJ:=\partial\rvf/\partial\rvz$. By the Schur decomposition, $\rmJ=\rmQ\rmT\rmQ^{*}$ with $\rmT$ upper triangular and $\rmQ$ unitary. Then
+\[
+\Tr(\log\rmJ)=\Tr\big(\log(\rmQ\rmT\rmQ^{*})\big)
+\overset{\text{L1}}{=}\Tr(\rmQ\log\rmT\,\rmQ^{*})
+\overset{\text{L2}}{=}\Tr(\log\rmT\,\rmQ^{*}\rmQ)=\Tr(\log\rmT),
+\]
+and likewise $\log\det\rmJ=\log\det(\rmQ\rmT\rmQ^{*})=\log\det\rmT$. Let $\lambda_1,\dots,\lambda_D$ be the diagonal entries of $\rmT$. Since $\rmT$ is upper triangular, so are $\rmT-\rmI$ and every power $(\rmT-\rmI)^k$, hence so is
+\[
+\log\rmT=\log\big(\rmI+(\rmT-\rmI)\big)=\sum_{k=1}^{\infty}\frac{(-1)^{k+1}}{k}(\rmT-\rmI)^k,
+\]
+whose diagonal entries are $(\log\rmT)_{ii}=\sum_{k\ge1}\frac{(-1)^{k+1}}{k}(\lambda_i-1)^k=\log\lambda_i$. Therefore
+\[
+\Tr(\log\rmT)=\sum_{i=1}^{D}\log\lambda_i=\log\prod_{i=1}^{D}\lambda_i=\log\det\rmT,
+\]
+and so $\log\det\rmJ=\Tr(\log\rmJ)$. The series converges because $\|\rmT-\rmI\|_2=\|\rmQ^{*}(\rmJ-\rmI)\rmQ\|_2=\|\partial\rvv/\partial\rvz\|_2<1$ by contractivity of $\rvv$, using that $\rmQ$ is unitary. \hfill$\blacksquare$
+\end{nknote}
 
 \paragraph{Sampling and Inference.}
-Sampling from NFs is straightforward: draw $\rvx_0 \sim p_{\text{prior}}$ and compute $\rvx = \rvf_{\bm{\phi}}(\rvx_0)$. Exact likelihoods are obtained from \Cref{eq:multi-nf-density}.
+\nkh{Sampling} from NFs is straightforward: \nkh{draw $\rvx_0 \sim p_{\text{prior}}$} and \nkh{compute $\rvx = \rvf_{\bm{\phi}}(\rvx_0)$}. Exact likelihoods are obtained from \Cref{eq:multi-nf-density}.
 
 
 \subsection{Neural ODEs}\label{subsec:NODE}
@@ -445,14 +524,14 @@ source-to-target transport is divided into more near-identity bijections.
 The sample trajectories are resolved more finely, and the deformation of
 the surrounding reference grid becomes progressively smoother.
 
-As $L\rightarrow\infty$ and $\Delta t\rightarrow 0$, the discrete layer
-index becomes continuous time, yielding the ODE
+\nkh{As $L\rightarrow\infty$ and $\Delta t\rightarrow 0$}, the discrete layer
+index becomes continuous time, \nkh{yielding the ODE}
 \[
 \frac{\diff \rvx(t)}{\diff t}
 =
 \rvv_{\bm{\phi}}(\rvx(t),t).
 \]
-This continuous-depth model is known as a Neural ODE or Continuous
+This continuous-depth model is \nkh{known as a Neural ODE} or Continuous
 Normalizing Flow.
 
 
@@ -567,14 +646,14 @@ can be seen as the continuous-time analogue of the discrete normalizing flow for
 \[
 \log p_{\bm{\phi}}(\rvx_L) = \log p_{\text{prior}}(\rvx_0) - \sum_{k=0}^{L-1} \log \left| \det \frac{\partial \rvf_k}{\partial \rvx_k} \right|.
 \]
-The integral mirrors the summation, and the trace operator replaces the log-determinant, as discussed in \Cref{eq:log-det-tr}. These parallels are further explored in the proof of the lemma.
+The \nkh{integral mirrors} the \nkh{summation,} and the \nkh{trace operator replaces} the \nkh{log-determinant}, as discussed in \Cref{eq:log-det-tr}. These parallels are further explored in the proof of the lemma.
 
 \paragraph{Training NODEs.}  
 Based on \Cref{eq:NODE-likelihood}, NODEs learn a parameterized velocity field $\rvv_{\bm{\phi}}$ such that the terminal distribution
 \[
 p_{\bm{\phi}}(\cdot, T) \approx p_{\text{data}},
 \]
-where trajectories evolve from latent variables $\rvx(0) \sim p_{\text{prior}}$ via the ODE flow. Training follows the MLE framework from \Cref{eq:MLE}:
+where trajectories evolve from latent variables $\rvx(0) \sim p_{\text{prior}}$ via the ODE flow. \nkh{Training follows} the \nkh{MLE} framework from \Cref{eq:MLE}:
 \[
 \mathcal{L}_{\text{NODE}}(\bm{\phi}) := \mathbb{E}_{\rvx \sim p_{\text{data}}} \big[\log p_{\bm{\phi}}(\rvx, T)\big].
 \]
@@ -591,7 +670,7 @@ Here, $\mathbf{z}(t)$ solves the ODE reversely from $t = T$ to $t = 0$:
 with $\mathbf{z}(T) = \mathbf{x}$. The prior term $\log p_{\text{prior}}(\mathbf{z}(0))$ is tractable for standard distributions. This enables exact likelihood-based training and evaluation in neural ODEs.
 
 \subparagraph{Gradient-Based Optimization.}  
-Maximizing $\mathcal{L}_{\text{NODE}}$ requires backpropagation through the ODE solver. The adjoint sensitivity method~\citep{pontryagin2018mathematical, chen2018neural} computes gradients via an auxiliary ODE with $\mathcal{O}(1)$ memory complexity, but NODE training remains expensive due to numerical integration at each step.
+\nkh{Maximizing $\mathcal{L}_{\text{NODE}}$ requires backpropagation through the ODE solver}. The adjoint sensitivity method~\citep{pontryagin2018mathematical, chen2018neural} computes gradients via an auxiliary ODE with $\mathcal{O}(1)$ memory complexity, but NODE training remains expensive due to numerical integration at each step.
 
 \paragraph{Inference with NODEs.}  
 Sampling with a trained model $\rvv_{\bm{\phi}^\times}$ proceeds by drawing $\rvx(0) \sim p_{\text{prior}}$ and integrating forward (by numerical solvers):
@@ -940,22 +1019,22 @@ Consider arbitrary source and target probability distributions $ p_{\mathrm{src}
     p_0(\mathbf{x}) = p_{\mathrm{src}}(\mathbf{x}), \quad p_1(\mathbf{x}) = p_{\mathrm{tgt}}(\mathbf{x}).
 \end{align}
 
-FM implicitly defines a continuous family of intermediate densities $\{ p_t \}_{t \in [0,1]}$ interpolating between these endpoints. Each marginal $ p_t $ is expressed via a latent variable $\mathbf{z}$ drawn from a known distribution $\pi(\mathbf{z})$ and a conditional distribution $p_t(\mathbf{x}_t | \mathbf{z})$:
+FM implicitly defines a continuous family of \nkh{intermediate densities $\{ p_t \}_{t \in [0,1]}$} \nkh{interpolating between} these \nkh{endpoints.} Each marginal $ p_t $ is \nkh{expressed via} a \nkh{latent} variable $\mathbf{z}$ drawn \nkh{from} a \nkh{known distribution $\pi(\mathbf{z})$} \nkh{and} a \nkh{conditional} \nkh{distribution $p_t(\mathbf{x}_t | \mathbf{z})$}:
 \begin{equation}\label{eq:p_t}
     p_t(\mathbf{x}_t) = \int p_t(\mathbf{x}_t | \mathbf{z}) \pi(\mathbf{z}) \diff \mathbf{z},
 \end{equation}
 with $(\pi(\mathbf{z}), \{p_t(\cdot|\mathbf{z})\})$ chosen to satisfy the boundary conditions in \Cref{eq:marginal-endpoint}.
 
-We remark that, in general, the marginal densities $p_t$ are not tractable, since they require integrating over $\pi(\mathbf{z})$, and both $\pi(\mathbf{z})$ and the conditional distributions $p_t(\mathbf{x}_t|\mathbf{z})$ can be complex.
-Nonetheless, conditioning on the latent $\mathbf{z}$ grants FM the flexibility to model a broad class of interpolation paths beyond those discussed in \Cref{subsec:lesson-score}. Common choices for $\mathbf{z}$ include:
+We remark that, in general, the marginal densities $p_t$ are \nkh{not tractable,} since they require integrating over $\pi(\mathbf{z})$, and both $\pi(\mathbf{z})$ and the conditional distributions $p_t(\mathbf{x}_t|\mathbf{z})$ can be complex.
+\nkh{Nonetheless,} conditioning on the latent $\mathbf{z}$ grants FM the \nkh{flexibility to model} a broad class of interpolation \nkh{paths} \nkh{beyond those discussed in} \Cref{subsec:lesson-score}. Common choices for $\mathbf{z}$ include:
 \begin{itemize}
-    \item \textbfs{Two-sided conditioning:} $\mathbf{z} = (\mathbf{x}_0, \mathbf{x}_1) \sim p_{\text{src}}(\mathbf{x}_0) p_{\text{tgt}}(\mathbf{x}_1)$, where $\pi$ couples source and target distributions. This allows FM to define transport between arbitrary distributions.
-    \item \textbfs{One-sided conditioning:} $\mathbf{z} = \mathbf{x}_0$ or $\mathbf{z} = \mathbf{x}_1$. It especially recovers diffusion-like setups when the source distribution is chosen to be Gaussian.  
+    \item \textbfs{Two-sided conditioning:} $\mathbf{z} = (\mathbf{x}_0, \mathbf{x}_1) \sim p_{\text{src}}(\mathbf{x}_0) p_{\text{tgt}}(\mathbf{x}_1)$, where $\pi$ couples source and target distributions. This allows FM to define \nkh{transport between arbitrary distributions}.
+    \item \textbfs{One-sided conditioning:} $\mathbf{z} = \mathbf{x}_0$ or $\mathbf{z} = \mathbf{x}_1$. It especially \nkh{recovers diffusion-like setups} \nkh{when} the \nkh{source distribution is} chosen to be \nkh{Gaussian.}  
 \end{itemize}
 
 In all cases, the conditional path $p_t(\mathbf{x}_t|\mathbf{z})$ should be
-efficiently sampleable, and the corresponding conditional velocity should be
-tractable. In the probability-path-first constructions below, we further use
+\nkh{efficiently sampleable, and the corresponding conditional velocity should be}
+\nkh{tractable}. In the probability-path-first constructions below, we further use
 conditional distributions with tractable closed-form expressions. We present
 specific constructions in \Cref{subsec:fm-instantiations}, with illustrations
 in \Cref{fig:conditional-path}.
@@ -1012,29 +1091,29 @@ diffusion term.}:
 \end{equation}
 \end{mdframed}
 
-Any velocity field $\mathbf{v}_t$ satisfying \Cref{eq:continuity_eq},
-together with the initial condition $p_0=p_{\mathrm{src}}$, generates an ODE
-whose evolving marginals follow the prescribed path $\{p_t\}$, under suitable
+\nkh{Any velocity field $\mathbf{v}_t$ satisfying} \Cref{eq:continuity_eq},
+together with the initial condition $p_0=p_{\mathrm{src}}$, \nkh{generates an ODE}
+\nkh{whose evolving marginals follow the prescribed path $\{p_t\}$}, under suitable
 regularity conditions. Thus, solving the ODE provides a sample-wise transport
 between $p_{\mathrm{src}}$ and $p_{\mathrm{tgt}}$ while matching the
 intermediate distributions.
 
 Importantly, the continuity equation constrains the evolution of probability
 density, but generally does not uniquely determine the velocity field.
-Different sample trajectories can therefore produce exactly the same marginal
-density evolution. For example, on regions where $p_t>0$, if
-$\mathbf{v}_t$ satisfies \Cref{eq:continuity_eq}, then
+\nkh{Different sample trajectories can therefore produce exactly the same marginal}
+\nkh{density evolution.} \nkh{For example,} on regions where $p_t>0$, \nkh{if}
+$\mathbf{v}_t$ \nkh{satisfies} \Cref{eq:continuity_eq}, \nkh{then}
 \[
 \mathbf{v}_t
 +
 \frac{1}{p_t}\tilde{\mathbf{v}}_t
 \]
-also satisfies it for any sufficiently regular divergence-free field
-$\tilde{\mathbf{v}}_t$ with
+\nkh{also satisfies it for any sufficiently regular divergence-free field}
+\nkh{$\tilde{\mathbf{v}}_t$ with}
 $\nabla\cdot\tilde{\mathbf{v}}_t=0$.
 
-FM therefore seeks \emph{a} velocity field that realizes the prescribed
-probability path. For general source and target distributions, neither the
+\nkh{FM therefore seeks} \emph{a} \nkh{velocity field that realizes the prescribed}
+\nkh{probability path.} For general source and target distributions, neither the
 marginal density $p_t$ nor such a velocity field is usually available in
 closed form. This motivates the conditional construction introduced next,
 where tractable conditional paths and velocities are used to learn a valid
@@ -1048,8 +1127,8 @@ velocity field can be computed explicitly.
 
 \paragraph{Step 3: Learning via the Conditional Strategy.}
 Once a probability path and a corresponding marginal velocity field
-$\rvv_t$ have been chosen, FM learns this velocity field directly using a
-neural network $\rvv_{\bm{\phi}}$. The ideal FM objective is
+$\rvv_t$ have been chosen, \nkh{FM learns this velocity field directly using a}
+\nkh{neural network $\rvv_{\bm{\phi}}$}. The ideal FM objective is
 \[
 \mathcal{L}_{\mathrm{FM}}(\bm{\phi})
 =
@@ -1062,18 +1141,18 @@ neural network $\rvv_{\bm{\phi}}$. The ideal FM objective is
 \right\|^2
 \right].
 \]
-We refer to this neural network parameterization as
-\emph{$\rvv$-prediction} (velocity prediction), since the network directly
+\nkh{We refer to this} neural network \nkh{parameterization as}
+\emph{\nkh{$\rvv$-prediction}} (velocity prediction), since the network directly
 predicts the drift of the ODE. This differs from the score-based construction
 in \Cref{subsec:lesson-score}, where the score is learned first and then used
 to construct the PF-ODE velocity.
 
-The difficulty is that the marginal velocity $\rvv_t(\rvx_t)$ is generally
-intractable. As in denoising score matching, we overcome this using a
-conditioning strategy. We introduce a latent variable
-$\rvz\sim\pi(\rvz)$ and construct a tractable conditional probability path
-$p_t(\rvx_t|\rvz)$ together with a corresponding conditional velocity field
-$\rvv_t(\rvx_t|\rvz)$.
+The difficulty is that the \nkh{marginal velocity $\rvv_t(\rvx_t)$} is \nkh{generally}
+\nkh{intractable.} As in denoising score matching, we overcome this using a
+conditioning strategy. \nkh{We introduce a} \nkh{latent} variable
+\nkh{$\rvz\sim\pi(\rvz)$ and construct a tractable conditional probability path}
+$p_t(\rvx_t|\rvz)$ together with a corresponding \nkh{conditional velocity field}
+\nkh{$\rvv_t(\rvx_t|\rvz)$}.
 
 If each conditional velocity field generates its corresponding conditional
 probability path, then marginalizing over $\rvz$ gives a valid marginal
@@ -1086,11 +1165,12 @@ velocity field:
 \rvv_t(\rvx_t|\rvz)
 \right].
 \end{align}
+\nk{The posterior $p(\rvz|\rvx_t)$ depends on $t$. This is implied by the notation $p(\rvz\,|\,\mathbf{X}_t=\rvx_t)$, and could be written explicitly as $p_t(\rvz|\rvx_t)$.}
 Thus, the generally intractable marginal velocity is the conditional average
 of tractable conditional velocities. This is directly analogous to the
 conditional-score identity in \Cref{eq:marginal-oracle-score}.
 
-This observation leads to the \emph{conditional flow matching} (CFM)
+This observation leads to the \emph{\nkh{conditional flow matching}} (CFM)
 objective:
 \begin{mdframed}
 \begin{align}\label{eq:fm-cfm}
@@ -1117,7 +1197,7 @@ additional input to the neural network $\rvv_{\bm{\phi}}(\rvx_t,t)$. Importantly
 +
 C.
 \]
-They therefore have the same population minimizer,
+\nkh{They therefore have the same population minimizer},
 \begin{align}\label{eq:minimum_velocity}
 \rvv^*(\rvx_t,t)
 =
@@ -1127,13 +1207,13 @@ In other words, although each training example uses a conditional velocity
 $\rvv_t(\rvx_t|\rvz)$ as its target, averaging over these examples recovers
 the desired marginal velocity field.
 
-For CFM to provide tractable, simulation-free training, two practical
-conditions are needed:
+\nkh{For CFM to provide tractable, simulation-free training, two practical}
+\nkh{conditions are needed:}
 \begin{itemize}
-    \item[(i)] we can easily sample
-    $\rvx_t\sim p_t(\cdot|\rvz)$ without solving an ODE;
-    \item[(ii)] the conditional velocity
-    $\rvv_t(\rvx_t|\rvz)$ has a tractable expression that can be used as the
+    \item[(i)] \nkh{we can easily sample}
+    \nkh{$\rvx_t\sim p_t(\cdot|\rvz)$ without solving an ODE};
+    \item[(ii)] the \nkh{conditional velocity}
+    \nkh{$\rvv_t(\rvx_t|\rvz)$ has a tractable expression} that can be used as the
     regression target.
 \end{itemize}
 We provide concrete constructions satisfying these conditions in
@@ -1227,6 +1307,53 @@ where $C$ is a constant independent of the parameter $\bm{\phi}$. Furthermore, t
 where $\rvv_t(\rvx_t)$ is defined in \Cref{eq:marginal-oracle-velocity}.
 }{The argument and derivation of the minimizer follows exactly the same reasoning as in the score matching case of Proposition~\ref{dsm-minimizer}.
 }
+
+\begin{nknote}
+\noindent\textit{Proof.} Write $\rvv_{\bphi}=\rvv_{\bphi}(\rvx_t,t)$, and abbreviate the marginal and conditional expectations by
+\[
+\E_{\mathrm{m}}:=\E_{t,\,\rvx_t\sim p_t},
+\qquad
+\E_{\mathrm{c}}:=\E_{t,\,\rvz\sim\pi,\,\rvx_t\sim p_t(\cdot|\rvz)}.
+\]
+Expanding the squared norms,
+\begin{align*}
+\mathcal{L}_{\mathrm{FM}}(\bphi)&=\E_{\mathrm{m}}\big[\|\rvv_{\bphi}\|^2\big]-2\,\E_{\mathrm{m}}\big[\rvv_{\bphi}^\top\rvv_t(\rvx_t)\big]+\E_{\mathrm{m}}\big[\|\rvv_t(\rvx_t)\|^2\big],\\
+\mathcal{L}_{\mathrm{CFM}}(\bphi)&=\E_{\mathrm{c}}\big[\|\rvv_{\bphi}\|^2\big]-2\,\E_{\mathrm{c}}\big[\rvv_{\bphi}^\top\rvv_t(\rvx_t|\rvz)\big]+\E_{\mathrm{c}}\big[\|\rvv_t(\rvx_t|\rvz)\|^2\big].
+\end{align*}
+The first terms are equal, because for any function $h$ of $(\rvx_t,t)$ alone,
+\begin{align*}
+\E_{\mathrm{c}}\big[h\big]
+&=\E_t\Big[\iint p_t(\rvx_t|\rvz)\,\pi(\rvz)\,h(\rvx_t,t)\,\diff\rvz\,\diff\rvx_t\Big]\\
+&\overset{(\ref{eq:p_t})}{=}\E_t\Big[\int p_t(\rvx_t)\,h(\rvx_t,t)\,\diff\rvx_t\Big]
+=\E_{\mathrm{m}}\big[h\big].
+\end{align*}
+The third terms do not involve $\bphi$, so $C:=\E_{\mathrm{m}}[\|\rvv_t(\rvx_t)\|^2]-\E_{\mathrm{c}}[\|\rvv_t(\rvx_t|\rvz)\|^2]$ is a constant. Hence
+\begin{align*}
+\mathcal{L}_{\mathrm{FM}}(\bphi)-\mathcal{L}_{\mathrm{CFM}}(\bphi)
+&=\cancel{\E_{\mathrm{m}}\big[\|\rvv_{\bphi}\|^2\big]}-2\,\E_{\mathrm{m}}\big[\rvv_{\bphi}^\top\rvv_t(\rvx_t)\big]\\
+&\qquad-\cancel{\E_{\mathrm{c}}\big[\|\rvv_{\bphi}\|^2\big]}+2\,\E_{\mathrm{c}}\big[\rvv_{\bphi}^\top\rvv_t(\rvx_t|\rvz)\big]+C\\
+&\overset{(\ref{eq:marginal-oracle-velocity})}{=}-2\,\E_t\Big[\int p_t(\rvx_t)\,\rvv_{\bphi}^\top\int p(\rvz|\rvx_t)\,\rvv_t(\rvx_t|\rvz)\,\diff\rvz\,\diff\rvx_t\Big]\\
+&\qquad+2\,\E_{\mathrm{c}}\big[\rvv_{\bphi}^\top\rvv_t(\rvx_t|\rvz)\big]+C\\
+&\overset{\text{Bayes}}{=}-2\,\E_t\Big[\iint p_t(\rvx_t|\rvz)\,\pi(\rvz)\,\rvv_{\bphi}^\top\rvv_t(\rvx_t|\rvz)\,\diff\rvz\,\diff\rvx_t\Big]\\
+&\qquad+2\,\E_{\mathrm{c}}\big[\rvv_{\bphi}^\top\rvv_t(\rvx_t|\rvz)\big]+C\\
+&=-2\,\E_{\mathrm{c}}\big[\rvv_{\bphi}^\top\rvv_t(\rvx_t|\rvz)\big]+2\,\E_{\mathrm{c}}\big[\rvv_{\bphi}^\top\rvv_t(\rvx_t|\rvz)\big]+C
+=C,
+\end{align*}
+where Bayes' rule reads $p_t(\rvx_t)\,p(\rvz|\rvx_t)=p_t(\rvx_t|\rvz)\,\pi(\rvz)$.
+
+\noindent\textit{Minimizer.} Rewriting the CFM weighting with the same Bayes' rule,
+\begin{align*}
+\mathcal{L}_{\mathrm{CFM}}(\bphi)
+&=\E_t\Big[\iint \pi(\rvz)\,p_t(\rvx_t|\rvz)\,\|\rvv_{\bphi}-\rvv_t(\rvx_t|\rvz)\|^2\,\diff\rvz\,\diff\rvx_t\Big]\\
+&\overset{\text{Bayes}}{=}\E_t\Big[\int p_t(\rvx_t)\int p(\rvz|\rvx_t)\,\|\rvv_{\bphi}-\rvv_t(\rvx_t|\rvz)\|^2\,\diff\rvz\,\diff\rvx_t\Big]\\
+&=\E_{\mathrm{m}}\Big[\E_{\rvz\sim p(\cdot|\rvx_t)}\big\|\rvv_{\bphi}(\rvx_t,t)-\rvv_t(\rvx_t|\rvz)\big\|^2\Big].
+\end{align*}
+For each fixed $(\rvx_t,t)$ the inner term is a mean-squared error in $\rvv_{\bphi}(\rvx_t,t)$, minimized by the conditional mean of the target. Hence
+\[
+\rvv^*(\rvx_t,t)=\E_{\rvz\sim p(\cdot|\rvx_t)}\big[\rvv_t(\rvx_t|\rvz)\big]\overset{(\ref{eq:marginal-oracle-velocity})}{=}\rvv_t(\rvx_t);
+\]
+the outer expectation over $(t,\rvx_t)$ drops because we condition on them. \hfill$\blacksquare$
+\end{nknote}
 
 This marks the third instance where the conditioning trick yields a tractable training objective, as illustrated in \Cref{fig:cfm-illustration}. Notably, the variational, score based, and flow based approaches all reflect the same underlying principle.
 
@@ -1329,53 +1456,53 @@ Once the two density evolutions align, we can leverage the ODE flow to flexibly 
 As in \Cref{eq:p_t-fwd-rev}, a principled way to verify this alignment is via the \emph{continuity equation}, which captures the conservation of mass in time-evolving densities:
 
 \thmp{Mass Conservation Criterion}{continuity-mass}{
-The flow-induced density $p_t^{\mathrm{fwd}}$ equals the prescribed path $p_t$ for all $t \in [0,1]$; i.e., 
+The \nkh{flow-induced density $p_t^{\mathrm{fwd}}$ equals the} \nkh{prescribed path $p_t$} for all $t \in [0,1]$; i.e., 
 \[
 p_t^{\mathrm{fwd}} = p_t, \quad \text{for all } t \in [0,1],
 \]
-if and only if the pair $(p_t, \rvv_t)$  satisfies the continuity equation:
+\nkh{if and only if} the pair \nkh{$(p_t, \rvv_t)$  satisfies} the \nkh{continuity equation:}
 \[
 \partial_t p_t(\rvx) + \nabla_\rvx \cdot (p_t(\rvx) \rvv_t(\rvx)) = 0,
 \]
 for all $t\in[0,1]$ and $\rvx$.
-}{A conceptual derivation is provided in \Cref{app-sec:mass-conservation}, while a more rigorous treatment can be found in \citep{villani2008optimal} (see ``Mass Conservation Formula'').}
+}{A conceptual derivation is provided in \Cref{app-sec:mass-conservation}, while a more rigorous treatment can be found in \citep{villani2008optimal} (see ``Mass Conservation Formula''). \nk{The derivations of the continuity equation in \Cref{app:continuity} prove only the sufficient direction, flow $\Rightarrow$ continuity equation; the converse is proved in \Cref{app-sec:mass-conservation}.}}
 
 \paragraph{From Conditional to Marginal Paths.} As seen in \Cref{subsec:fm-framework}, we begin by defining a conditional probability path $p_t(\cdot| \rvz)$ and a corresponding conditional velocity field $\rvv_t(\cdot| \rvz)$. We then construct the marginal velocity field via:
 \[
     \rvv_t(\rvx) 
     = \int \rvv_t(\rvx| \rvz) \frac{p_t(\rvx| \rvz) \pi(\rvz)}{p_t(\rvx)}   \diff \rvz,
 \]
-as in \Cref{eq:marginal-oracle-velocity}. However, we still need to ensure that the resulting marginal velocity $\rvv_t$ induces an ODE flow whose density path aligns with the prescribed $p_t$. Fortunately, this verification can be done entirely at the conditional level: if each conditional velocity field $\rvv_t(\cdot| \rvz)$ induces the conditional density path $p_t(\cdot| \rvz)$, then the resulting marginal velocity $\rvv_t$ also induces the correct marginal path. Formally, we state the result below and provide the complete derivation in one place to show explicitly how the marginal velocity field takes this form:
+as in \Cref{eq:marginal-oracle-velocity}. However, we still \nkh{need to ensure} that the resulting \nkh{marginal velocity $\rvv_t$ induces an ODE flow whose density} path \nkh{aligns with the} \nkh{prescribed $p_t$}. Fortunately, this \nkh{verification can be done entirely at the} \nkh{conditional level: if each conditional velocity field $\rvv_t(\cdot| \rvz)$ induces the conditional} \nkh{density path $p_t(\cdot| \rvz)$, then the resulting marginal velocity $\rvv_t$ also induces the} \nkh{correct marginal path}. Formally, we state the result below and provide the complete derivation in one place to show explicitly how the marginal velocity field takes this form:
 
 \proppp{Marginal VF Generates Given Marginal Density}{marginal-vf}{
 If the conditional velocity fields $\rvv_t(\cdot|\rvz)$ induce conditional density paths that match $p_t(\cdot|\rvz)$ (starting from $p_0(\cdot|\rvz)$), then the marginal velocity field $\rvv_t(\cdot)$ defined in \Cref{eq:marginal-oracle-velocity} induces a marginal density path that aligns with $p_t(\cdot)$, starting from $p_0(\cdot)$.
 }{
-This result follows by verifying that the pair $(p_t, \rvv_t)$ satisfies the Continuity Equation. We present the argument in a converse manner to provide intuition for why the marginalized velocity field takes the form in \Cref{eq:marginal-oracle-velocity}.
-Since the conditional velocity fields $\rvv_t(\cdot|\rvz)$ induce density paths matching the conditional densities $p_t(\cdot|\rvz)$ for $\rvz \sim \pi$, the continuity equation holds for each conditional pair:
+This result follows by verifying that the pair $(p_t, \rvv_t)$ satisfies the Continuity Equation. We \nkh{present} the \nkh{argument in} a \nkh{converse manner to provide} \nkh{intuition for} why the marginalized velocity field takes the form in \Cref{eq:marginal-oracle-velocity}.
+\nkh{Since} the conditional velocity fields \nkh{$\rvv_t(\cdot|\rvz)$ induce density} \nkh{paths matching} the conditional densities \nkh{$p_t(\cdot|\rvz)$} for $\rvz \sim \pi$, the \nkh{continuity} \nkh{equation holds for each conditional pair:}
 \begin{align}\label{eq:continuity_conditional_pt}
-    \frac{\diff}{\diff t} p_t(\rvx|\rvz) =- \nabla_\rvx \cdot \big(\rvv_t(\rvx|\rvz) p_t(\rvx|\rvz)\big).
+    \nk{\frac{\partial}{\partial t}} p_t(\rvx|\rvz) =- \nabla_\rvx \cdot \big(\rvv_t(\rvx|\rvz) p_t(\rvx|\rvz)\big).
 \end{align}
 We aim to find a velocity field ${\color{orange}\rvv_t(\cdot)}$ whose induced densities align with the marginal density $p_t$, i.e., satisfy
 \begin{align}\label{eq:p_t_continuity}
-    \frac{\diff}{\diff t} p_t(\rvx) =- \nabla_\rvx \cdot \big({\color{orange}\rvv_t(\rvx)} p_t(\rvx)\big).
+    \nk{\frac{\partial}{\partial t}} p_t(\rvx) =- \nabla_\rvx \cdot \big({\color{orange}\rvv_t(\rvx)} p_t(\rvx)\big).
 \end{align}
 Starting from the definition of $p_t$ in \Cref{eq:p_t}, 
 \begin{align*}
-  \frac{\diff}{\diff t} p_t(\rvx) &=\int \frac{\diff}{\diff t} p_t(\rvx_t|\rvz)\pi(\rvz)\diff \rvz \nonumber\\
+  \nk{\frac{\partial}{\partial t}} p_t(\rvx) &=\int \nk{\frac{\partial}{\partial t}} p_t(\nk{\rvx}|\rvz)\pi(\rvz)\diff \rvz \nonumber\\
   &=  - \int \nabla_\rvx \cdot\Big(  \rvv_t(\rvx|\rvz) p_t(\rvx | \rvz)  \Big)\pi(\rvz) \diff \rvz \quad \nonumber \\
   &=  -\nabla_\rvx \cdot \Big( \int  \rvv_t(\rvx|\rvz) p_t(\rvx | \rvz) 
  \pi(\rvz) \diff \rvz\Big), \nonumber  
 \end{align*}
-where the second equality follows by applying \Cref{eq:continuity_conditional_pt}. Comparing this with the right-hand side of \Cref{eq:p_t_continuity} shows that, up to a divergence-free term,
+where the second equality follows by applying \Cref{eq:continuity_conditional_pt}. \nkh{Comparing} this \nkh{with} the right-hand side of \Cref{eq:p_t_continuity} \nkh{shows that, up to} a \nkh{divergence-free term,}
 \[
     {\color{orange}\rvv_t(\rvx)} p_t(\rvx) = \int \rvv_t(\rvx|\rvz) p_t(\rvx|\rvz) \pi(\rvz) \diff \rvz.
 \]
-Therefore, we can define
+\nkh{Therefore, we can define}
 \[
     {\color{orange}\rvv_t(\rvx)} := \int \rvv_t(\rvx|\rvz) \frac{p_t(\rvx|\rvz)}{p_t(\rvx)} \pi(\rvz) \diff \rvz,
 \]
 which is precisely the form in \Cref{eq:marginal-oracle-velocity}.
-The proof of this theorem essentially follows the reverse of this argument.
+The \nkh{proof of this theorem} essentially \nkh{follows} the \nkh{reverse of this argument}.
 }
 
 This connection allows us to reduce the construction of the potentially intractable marginal velocity field to defining simpler conditional fields $\rvv_t(\cdot| \rvz)$, which are easier to work with by construction.
@@ -1394,7 +1521,7 @@ The core idea of Conditional Flow Matching is to address the intractability of t
  Because these conditional objects are known in closed form, they serve as surrogate targets that the model can regress against. This leads to a valid training loss $\mathcal{L}_{\mathrm{CFM}}$, provided two practical requirements are met: (i) we can sample efficiently from $p_t(\cdot|\rvz)$, and (ii) the corresponding velocity $\rvv_t(\cdot|\rvz)$ admits a closed-form expression. 
 
 
-How should we design a well behaved conditional process? For inspiration, we turn to the one case that is fully understood: the Gaussian to Gaussian bridge (\Cref{subsec:special-fm-instantiations}). This example highlights two natural design strategies: adopt a Gaussian probability path at each time $t$, or prescribe an affine velocity field, both of which are analytically tractable. 
+\nkh{How should we design} a well behaved \nkh{conditional process?} For inspiration, we turn to the one case that is fully understood: the Gaussian to Gaussian bridge (\Cref{subsec:special-fm-instantiations}). This example highlights \nkh{two natural design strategies}: adopt a Gaussian probability path at each time $t$, or prescribe an affine velocity field, both of which are analytically tractable. 
 
 % Guided by this insight, we extend to general endpoint distributions with two complementary views (see also \Cref{subsec:cov-continuity-eq}) for constructing conditional paths and velocities:
 % \begin{itemize}
@@ -1409,18 +1536,18 @@ Eulerian and Lagrangian descriptions of transport:
 
 \begin{itemize}
     \item \textbfs{Conditional Probability-Path First (Eulerian View).}
-    We begin with the conditional density path
-    $p_t(\cdot|\rvz)$ and seek a conditional velocity field
-    $\rvv_t(\cdot|\rvz)$ satisfying the continuity equation. Since a
+    \nkh{We begin with the conditional density path}
+    \nkh{$p_t(\cdot|\rvz)$ and seek a conditional velocity field}
+    \nkh{$\rvv_t(\cdot|\rvz)$ satisfying the continuity equation}. Since a
     density path alone generally does not determine a unique velocity,
     this construction also requires choosing a particular compatible
     velocity field.
 
     \item \textbfs{Conditional Flow First (Lagrangian View).}
-    We instead specify how individual particles move through a conditional
-    flow map $\bPsi_{0\to t}(\cdot|\rvz)$. The induced density is obtained
-    by pushforward, and, when the flow map is invertible, the corresponding
-    Eulerian velocity field is
+    \nkh{We instead specify how individual particles move through a conditional}
+    \nkh{flow map $\bPsi_{0\to t}(\cdot|\rvz)$}. The induced density is obtained
+    by pushforward, and, when the flow map is invertible, \nkh{the corresponding}
+    \nkh{Eulerian velocity field is}
     \[
     \rvv_t
     =
@@ -1439,64 +1566,80 @@ In \Cref{subsec:fm-instantiations}, we detail the first approach, which shows it
 
 \subsection{A Key Special Case: Marginal $p_t(\rvx_t)$ and Velocity $\rvv_t(\rvx_t)$ in the Gaussian-to-Gaussian Bridge}\label{subsec:special-fm-instantiations}
 
-We begin with the Gaussian–endpoint case, where we can compute the marginal density $p_t(\rvx_t)$ and velocity field $\rvv_t(\rvx_t)$ analytically. This serves as a template for the general construction of the conditional density $p_t(\rvx_t |\rvz_t)$ and velocity field $\rvv_t(\rvx_t |\rvz_t)$.
+We begin with the \nkh{Gaussian}–\nkh{endpoint case}, where we \nkh{can compute} the marginal density \nkh{$p_t(\rvx_t)$} and velocity field $\rvv_t(\rvx_t)$ \nkh{analytically}. This serves as a template for the general construction of the conditional density $p_t(\rvx_t |\rvz_t)$ and velocity field $\rvv_t(\rvx_t |\rvz_t)$.
 
 
  
-When the source and target distributions, $p_{\text{src}}$ and $p_{\text{tgt}}$, are both Gaussian, the velocity field $\rvv_t(\cdot)$ admits a closed-form expression. We consider the interpolated marginal density path:
+When the source and target distributions, $p_{\text{src}}$ and $p_{\text{tgt}}$, are both Gaussian, the velocity field $\rvv_t(\cdot)$ admits a closed-form expression. We consider the \nkh{interpolated marginal density path}:
 \begin{align}\label{eq:gaussian-density-path}
     p_t(\rvx_t) = \mathcal{N}\left(\rvx_t; \bm{\mu}(t), \sigma^2(t) \rmI\right),
 \end{align}
-with time-varying mean $\bm{\mu}(t)$ and variance $\sigma^2(t)>0$. The two endpoints are given by
+with time-varying mean $\bm{\mu}(t)$ and variance $\sigma^2(t)>0$. The \nkh{two endpoints} are given by
 \[
 p_{\text{src}} = p_0 =  \mathcal{N}\left(\rvx; \bm{\mu}(0), \sigma^2(0) \rmI\right), \quad
 p_{\text{tgt}} = p_1 =  \mathcal{N}\left(\rvx; \bm{\mu}(1), \sigma^2(1) \rmI\right),
 \]
 so that the path $\{p_t\}_{t \in [0,1]}$ connects these distributions.
 
-With the given path $\{p_t\}_{t \in [0,1]}$, there are indeed many velocity fields that induce an ODE flow $\bm{\Psi}_{0\to t}(\rvx)$ such that $\rvx \sim p_0$ implies $\bm{\Psi}_{0\to t}(\rvx) \sim p_t$. For this Gaussian path, a particularly simple realization is given by\footnote{In \citep{lipman2022flow}, the authors consider $\bm{\Psi}_{0\to t}(\rvx) = \bm{\mu}(t) + \sigma(t)\rvx$, which requires constraints on $\bm{\mu}(t)$ and $\sigma(t)$ to ensure boundary conditions. We adopt an equivalent normalized formulation that avoids such constraints.}:
+With the \nkh{given path $\{p_t\}_{t \in [0,1]}$}, there are indeed many velocity fields that induce an \nkh{ODE flow} $\bm{\Psi}_{0\to t}(\rvx)$ such that $\rvx \sim p_0$ implies $\bm{\Psi}_{0\to t}(\rvx) \sim p_t$. For this Gaussian path, a particularly \nkh{simple realization} is given by\footnote{In \citep{lipman2022flow}, the authors consider $\bm{\Psi}_{0\to t}(\rvx) = \bm{\mu}(t) + \sigma(t)\rvx$, which requires constraints on $\bm{\mu}(t)$ and $\sigma(t)$ to ensure boundary conditions. We adopt an equivalent normalized formulation that avoids such constraints.}:
 \begin{align}\label{eq:gaussian-sol-map}
     \bm{\Psi}_{0\to t}(\rvx) := \bm{\mu}(t) + \sigma(t) \left( \frac{\rvx - \bm{\mu}(0)}{\sigma(0)} \right).
 \end{align}
+\begin{nknote}
+\noindent\textit{Proof that \Cref{eq:gaussian-sol-map} realizes \Cref{eq:gaussian-density-path}.} Since $\bm{\Psi}_{0\to t}$ is affine, it maps the Gaussian $p_0$ to a Gaussian, so it suffices to match the mean and covariance. For $\rvx\sim p_0$,
+\begin{align*}
+\E\big[\bm{\Psi}_{0\to t}(\rvx)\big]
+&=\E\Big[\bm{\mu}(t)+\sigma(t)\,\frac{\rvx-\bm{\mu}(0)}{\sigma(0)}\Big]
+=\bm{\mu}(t)+\frac{\sigma(t)}{\sigma(0)}\big(\E[\rvx]-\bm{\mu}(0)\big)\\
+&=\bm{\mu}(t)+\frac{\sigma(t)}{\sigma(0)}\big(\bm{\mu}(0)-\bm{\mu}(0)\big)=\bm{\mu}(t),\\
+\operatorname{Cov}\big[\bm{\Psi}_{0\to t}(\rvx)\big]
+&=\operatorname{Cov}\Big[\bm{\mu}(t)+\frac{\sigma(t)}{\sigma(0)}\big(\rvx-\bm{\mu}(0)\big)\Big]
+=\frac{\sigma^2(t)}{\sigma^2(0)}\operatorname{Cov}[\rvx]\\
+&=\frac{\sigma^2(t)}{\sigma^2(0)}\,\sigma^2(0)\rmI=\sigma^2(t)\rmI,
+\end{align*}
+so $\bm{\Psi}_{0\to t}(\rvx)\sim\mathcal{N}(\bm{\mu}(t),\sigma^2(t)\rmI)=p_t$. \hfill$\blacksquare$
+\end{nknote}
 
-For the defined Gaussian path $p_t$ (Gaussian for all $t$), the velocity field $\rvv_t(\cdot)$ inducing the ODE flow in \Cref{eq:gaussian-sol-map} is uniquely and analytically characterized as follows~\citep{lipman2022flow}:
+For the defined Gaussian path $p_t$ (Gaussian for all $t$), the \nkh{velocity field $\rvv_t(\cdot)$ inducing the ODE flow in} \Cref{eq:gaussian-sol-map} \nkh{is uniquely and analytically characterized} as follows~\citep{lipman2022flow}:
 
 \proppp{Closed-Form Velocity Field for Gaussian Density Path}{closed-form-vf}{
 Let $p_t$ be the Gaussian path in \Cref{eq:gaussian-density-path}. Then the velocity field $\rvv_t(\cdot)$ that generates the ODE flow \Cref{eq:gaussian-sol-map} is unique for the defined $\bPsi_{0\to t}$ and has the closed-form expression:
 \begin{equation*}
     \rvv_t(\rvx) = \frac{\sigma'(t)}{\sigma(t)} \left( \rvx - \bm{\mu}(t) \right) + \bm{\mu}'(t).
 \end{equation*}
-}{Consider the ODE with initial condition $\rvy$:
+}{\begingroup\color{notesblue}
+Write $\rvx_0$ for the initial point and $\rvx_t:=\bm{\Psi}_{0\to t}(\rvx_0)$ for the current point of the trajectory. By definition of the flow,
 \[
-    \frac{\diff}{\diff t} \bm{\Psi}_{0\to t}(\rvy) = \rvv_t(\bm{\Psi}_{0\to t}(\rvy)).
+    \frac{\diff}{\diff t} \bm{\Psi}_{0\to t}(\rvx_0) = \rvv_t\big(\bm{\Psi}_{0\to t}(\rvx_0)\big) = \rvv_t(\rvx_t).
 \]
-Since $\bm{\Psi}_{0\to t}$ is invertible (as $\sigma(t)>0$), we may set $\rvx = \bm{\Psi}_{0\to t}(\rvy)$ and $\rvy = \bm{\Psi}_{0\to t}^{-1}(\rvx) = \bm{\Psi}_{t\to 0}(\rvx)$ to obtain
-\[
-    \bm{\Psi}_{0\to t}'\big(\bm{\Psi}_{0\to t}^{-1}(\rvx)\big) = \rvv_t(\rvx).
-\]
-Differentiating \Cref{eq:gaussian-sol-map} with respect to $t$ gives
+\nkh{Differentiating} \Cref{eq:gaussian-sol-map} \nkh{with respect to $t$ gives}
 \begin{equation*}
-    \bm{\Psi}_{0\to t}'(\rvx) = \bm{\mu}'(t) + \sigma'(t) \left( \frac{\rvx - \bm{\mu}(0)}{\sigma(0)} \right).
+    \bm{\Psi}_{0\to t}'(\rvx_0) = \bm{\mu}'(t) + \sigma'(t)\,\frac{\rvx_0 - \bm{\mu}(0)}{\sigma(0)}.
 \end{equation*}
-Solving for $\rvy = \bm{\Psi}_{0\to t}^{-1}(\rvx)$ yields
+This is expressed in terms of the initial point $\rvx_0$, whereas a velocity field must be a function of the current point $\rvx_t$. \nkh{Since $\bm{\Psi}_{0\to t}$ is invertible} (as $\sigma(t)>0$), we can trade one for the other through $\rvx_0 = \bm{\Psi}_{0\to t}^{-1}(\rvx_t) = \bm{\Psi}_{t\to 0}(\rvx_t)$, so that
 \[
-    \rvy = \bm{\mu}(0) + \sigma(0) \left( \frac{\rvx - \bm{\mu}(t)}{\sigma(t)} \right).
+    \nkhm{\rvv_t(\rvx_t) = \bm{\Psi}_{0\to t}'\big(\bm{\Psi}_{t\to 0}(\rvx_t)\big).}
 \]
-Substituting this into $\bm{\Psi}_{0\to t}'(\rvx)$ gives
+Solving \Cref{eq:gaussian-sol-map} for $\rvx_0 = \bm{\Psi}_{t\to 0}(\rvx_t)$ yields
 \[
-    \rvv_t(\rvx) = \frac{\sigma'(t)}{\sigma(t)} \left( \rvx - \bm{\mu}(t) \right) + \bm{\mu}'(t),
+    \rvx_0 = \bm{\mu}(0) + \sigma(0)\,\frac{\rvx_t - \bm{\mu}(t)}{\sigma(t)},
+\]
+and substituting this into $\bm{\Psi}_{0\to t}'(\rvx_0)$ gives
+\[
+    \rvv_t(\rvx_t) = \bm{\mu}'(t) + \sigma'(t)\,\frac{\rvx_t - \bm{\mu}(t)}{\sigma(t)}
+    = \frac{\sigma'(t)}{\sigma(t)} \left( \rvx_t - \bm{\mu}(t) \right) + \bm{\mu}'(t),
 \]
 as claimed.
-}
-We note that for a fixed flow map $\bPsi_{0\to t}$ (flow-first view), the velocity is uniquely determined by
+\endgroup}
+We note that \nkh{for a fixed flow map} $\bPsi_{0\to t}$ (flow-first view), the \nkh{velocity is} \nkh{uniquely determined} by
 \[
 \rvv_t  =  \partial_t \bPsi_{0\to t} \circ \bPsi_{0\to t}^{-1}.
 \]
 Under this construction, the pair $(p_t,\rvv_t)$ automatically satisfies the continuity equation.
-By contrast, for a given density path $t\mapsto p_t$ without fixing $\bPsi_{0\to t}$ (probability-path-first view),
-the velocity field is not unique.
+\nkh{By contrast, for} a \nkh{given density} path $t\mapsto p_t$ without fixing $\bPsi_{0\to t}$ (probability-path-first view),
+the \nkh{velocity field is not unique}.
 
-This distinction precisely characterizes the difference between the flow-first and probability-path-first perspectives.
+This \nkh{distinction} precisely characterizes the difference \nkh{between} the \nkh{flow-first} \nkh{and probability-path-first} perspectives.
 
 
 
@@ -1520,11 +1663,11 @@ and derive the corresponding conditional velocity field $\rvv_t(\cdot|\rvz)$ for
     \label{fig:conditional-path}
 \end{figure}
 
-We aim to construct a conditional density path $p_t(\cdot|\rvz)$ first and then derive its corresponding conditional velocity field $\rvv_t(\cdot|\rvz)$ (via Proposition~\ref{closed-form-vf}), under conditioning with respect to $\pi(\rvz)$. 
-Depending on how $\rvz$ is chosen, there are two natural scenarios: 
-(i) two-sided conditioning with $\rvz=(\rvx_0,\rvx_1)$, or 
-(ii) one-sided conditioning with $\rvz=\rvx_0$ or $\rvx_1$. 
-In either case, the construction must match the boundary distributions:
+We aim to \nkh{construct a} conditional density path \nkh{$p_t(\cdot|\rvz)$} first and \nkh{then derive} its corresponding conditional velocity field \nkh{$\rvv_t(\cdot|\rvz)$} (via Proposition~\ref{closed-form-vf}), under conditioning with respect to $\pi(\rvz)$. 
+Depending on how $\rvz$ is chosen, there are \nkh{two natural scenarios:} 
+(i) \nkh{two-sided} conditioning with \nkh{$\rvz=(\rvx_0,\rvx_1)$, or} 
+(ii) \nkh{one-sided} conditioning with \nkh{$\rvz=\rvx_0$ or $\rvx_1$}. 
+In either case, the construction \nkh{must match} the \nkh{boundary distributions:}
 \begin{align*}
    p_{\mathrm{src}}(\rvx_0) = \int p_0(\rvx_0|\rvz) \pi(\rvz)\diff\rvz, \quad
    p_{\mathrm{tgt}}(\rvx_1) = \int p_1(\rvx_1|\rvz) \pi(\rvz) \diff\rvz.
@@ -1534,11 +1677,11 @@ Since verifying these constraints is straightforward once a concrete constructio
 
  
 \paragraph{I. Two-Sided $\rvz = (\rvx_0, \rvx_1)$ — ``Beam-Like'' Path.}
-    \subparagraph{Choice of $\pi(\rvz)$.} Consider general distributions $p_{\mathrm{src}}$ and $p_{\mathrm{tgt}}$ over $\mathbb{R}^D$. Let $\rvz = (\rvx_0, \rvx_1)$ with $\rvx_0 \sim p_{\mathrm{src}}$ and $\rvx_1 \sim p_{\mathrm{tgt}}$ independently, i.e.,
+    \subparagraph{Choice of $\pi(\rvz)$.} Consider general distributions $p_{\mathrm{src}}$ and $p_{\mathrm{tgt}}$ over $\mathbb{R}^D$. Let $\rvz = (\rvx_0, \rvx_1)$ with $\rvx_0 \sim p_{\mathrm{src}}$ and $\rvx_1 \sim p_{\mathrm{tgt}}$ \nkh{independently,} i.e.,
     \[
     \pi(\rvz) = p_{\mathrm{src}}(\rvx_0)  p_{\mathrm{tgt}}(\rvx_1).
     \]
-    \subparagraph{Choice of Conditional Path $p_t(\cdot|\rvz)$.} Define the conditional path by linear interpolation with a fixed and small variance $\sigma > 0$\footnote{
+    \subparagraph{Choice of Conditional Path $p_t(\cdot|\rvz)$.} Define the conditional path by \nkh{linear interpolation} with a fixed and small variance $\sigma > 0$\footnote{
 One may instead add a fixed conditional variance $\sigma^2\rmI$.
 The conditional velocity remains $a_t'\rvx_0+b_t'\rvx_1$ because the
 variance is constant in time, but the endpoint marginals then become Gaussian
@@ -1548,20 +1691,22 @@ desired endpoints as $\sigma\to0$.
     \[
     p_t(\rvx_t | \rvz = (\rvx_0, \rvx_1)) = \mathcal{N}(\rvx_t; a_t\rvx_0 + b_t\rvx_1,  \sigma^2 \rmI),
     \]
-    where $a_t$ and $b_t$ are time-dependent functions satisfying  $a_0 = 1,  b_0 = 0$ and $a_1 = 0,  b_1 = 1$. A choice suggested by \citep{lipman2022flow,liu2022rectified} is $a_t = 1-t$, $b_t = t$.  In the deterministic case $\sigma = 0$, we obtain  
+    where $a_t$ and $b_t$ are time-dependent functions satisfying  \nkh{$a_0 = 1,$} \nkh{$b_0 = 0$} and \nkh{$a_1 = 0,$} \nkh{$b_1 = 1$}. A choice suggested by \citep{lipman2022flow,liu2022rectified} is \nkh{$a_t = 1-t$}, \nkh{$b_t = t$}.  In the deterministic case $\sigma = 0$, we obtain  
 \[
 p_t(\rvx_t |\rvz) = \delta \big(\rvx_t - [a_t\rvx_0 + b_t\rvx_1]\big),
 \]
 which describes a deterministic interpolating path from $\rvx_0$ to $\rvx_1$.
     \subparagraph{Derived Conditional Velocity  $\rvv_t(\cdot|\rvz)$.} By Proposition~\ref{closed-form-vf}, the conditional velocity is
-    \[
-    \rvv_t(\rvx | \rvz) = a'_t\rvx_0 + b'_t\rvx_1.
-    \]
-    \subparagraph{CFM Loss.} When $\sigma=0$ so that $\rvx_t = a_t\rvx_0 + b_t\rvx_1$, the CFM loss reduces to
+    \begin{align*}
+    \rvv_t(\rvx | \rvz) &= \nk{\frac{\sigma'}{\sigma}\big(\rvx-\bm{\mu}_t\big)+\bm{\mu}_t'}\\
+    &= \nk{\bm{\mu}_t'} = a'_t\rvx_0 + b'_t\rvx_1,
+    \end{align*}
+    \nk{where $\bm{\mu}_t:=a_t\rvx_0+b_t\rvx_1$ is the conditional mean and $\sigma'=0$ because the conditional variance is constant in time.}
+    \subparagraph{CFM Loss.} \nkh{When $\sigma=0$} so that \nkh{$\rvx_t = a_t\rvx_0 + b_t\rvx_1$}, the \nkh{CFM loss reduces to}
     \[
     \mathcal{L}_{\mathrm{CFM}} = \mathbb{E}_{t, \rvx_0\sim p_{\text{src}}, \rvx_1\sim p_{\text{tgt}}} \left\| \rvv_{\bm{\phi}}(\rvx_t, t) - \left(a'_t\rvx_0 + b'_t\rvx_1\right) \right\|^2.
     \]
-From \Cref{eq:marginal-oracle-velocity,eq:minimum_velocity}, the optimal velocity field is
+From \Cref{eq:marginal-oracle-velocity,eq:minimum_velocity}, the \nkh{optimal velocity} field is
 \[
 \rvv^*(\rvx_t, t) = \mathbb{E} \left[ \rvx_t'|\rvx_t \right] = \mathbb{E} \left[ a'_t\rvx_0 + b'_t\rvx_1|\rvx_t \right].
 \]
@@ -1575,24 +1720,24 @@ Crucially, this Gaussian source is not an additional assumption but a direct con
 A more general treatment of arbitrary endpoints will be given in \Cref{subsec:prob-path-flow}.
 
 \subparagraph{Choice of $\pi(\rvz)$.}
-We take $\rvz=\rvx_1$ with $\pi(\rvz)=p_{\mathrm{data}}(\rvx_1)$ (the case $\rvz=\rvx_0\sim p_{\mathrm{prior}}$ follows analogously).
+We \nkh{take $\rvz=\rvx_1$} with $\pi(\rvz)=p_{\mathrm{data}}(\rvx_1)$ (the case $\rvz=\rvx_0\sim p_{\mathrm{prior}}$ follows analogously).
 
 \subparagraph{Choice of Conditional Path $p_t(\cdot|\rvz)$.}
 For fixed $\rvx_1\sim p_{\mathrm{data}}$, define
 \[
 p_t(\rvx_t|\rvz=\rvx_1)=\mathcal N \big(\rvx_t; b_t \rvx_1, a_t^2 \rmI\big),
 \]
-with $ a_0=1, b_0=0, a_1=0, b_1=1$ (usually interpreted as the limit).
+with \nkh{$ a_0=1, b_0=0, a_1=0, b_1=1$} (usually interpreted as the limit).
 At the boundaries,
 \[
 p_0(\cdot|\rvz=\rvx_1)=\mathcal N(\cdot; \bm 0,\rmI),\qquad
 p_1(\cdot|\rvz=\rvx_1)=\delta(\cdot - \rvx_1).
 \]
-Marginalizing over $\rvx_1$ yields $\{p_t\}_{t\in[0,1]}$ with
-$p_0=\mathcal N(\bm 0,\rmI)$ (independent of $p_{\mathrm{data}}$) and $p_1=p_{\mathrm{data}}$.
+\nkh{Marginalizing over $\rvx_1$} yields $\{p_t\}_{t\in[0,1]}$ with
+\nkh{$p_0=\mathcal N(\bm 0,\rmI)$} (independent of $p_{\mathrm{data}}$) and \nkh{$p_1=p_{\mathrm{data}}$}.
 
 \subparagraph{Derived Conditional Velocity  $\rvv_t(\cdot|\rvz)$.}
-For $t\in(0,1)$ with $a_t>0$, applying Proposition~\ref{closed-form-vf} to the conditional Gaussian path gives
+For $t\in(0,1)$ with $a_t>0$, \nkh{applying} Proposition~\ref{closed-form-vf} \nkh{to} the conditional Gaussian path gives
 \[
 \mathbf v_t(\rvx|\rvx_1)
 = b_t' \rvx_1 + \frac{a_t'}{a_t} \big(\rvx - b_t \rvx_1\big).
@@ -1606,13 +1751,6 @@ With $t\sim\mathcal U(0,1)$ (or any fixed sampling distribution) and $\rvx_1\sim
 \Big\|\mathbf v_\phi(\rvx_t,t)-
 \Big[b_t'\rvx_1+\tfrac{a_t'}{a_t}\big(\rvx_t-b_t\rvx_1\big)\Big]\Big\|_2^2.
 \end{align}
-By MSE optimality, the unique minimizer is the marginal velocity field
-\[
-\mathbf v^*(\rvx,t)
-= \E \left[\mathbf v_t(\rvx|\rvx_1) |dle|  \rvx_t=\rvx\right]
-= \E \left[a_t'\rvx_0+b_t'\rvx_1 |dle|  \rvx_t=\rvx\right].
-\]
-
 \subparagraph{Equivalence to Two-Sided Target.}
 For paired samples $(\rvx_0,\rvx_1)$ with $\rvx_t=a_t\rvx_0+b_t\rvx_1$,
 \[
@@ -1620,23 +1758,24 @@ For paired samples $(\rvx_0,\rvx_1)$ with $\rvx_t=a_t\rvx_0+b_t\rvx_1$,
 = b_t'\rvx_1 + \tfrac{a_t'}{a_t}\big(\rvx_t-b_t\rvx_1\big)
 = a_t'\rvx_0 + b_t'\rvx_1.
 \]
+\nk{Here $\rvx_t=a_t\rvx_0+b_t\rvx_1$ is the reparameterization of $\rvx_t\sim\mathcal N(b_t\rvx_1,a_t^2\rmI)$: write $\rvx_t=b_t\rvx_1+a_t\bm{\epsilon}$ with $\bm{\epsilon}\sim\mathcal N(\bm 0,\rmI)$ and identify $\bm{\epsilon}$ with $\rvx_0\sim p_{\mathrm{src}}=\mathcal N(\bm 0,\rmI)$.}
 Thus the one-sided loss regresses to the \emph{conditional expectation} of the two-sided target given $\rvx_t$:
 \[
 \mathbf v^*(\rvx,t)=\E \big[a_t'\rvx_0 + b_t'\rvx_1 | \rvx_t=\rvx\big],
 \]
-so the one-sided and two-sided CFM objectives share the same minimizer.
+so the \nkh{one-sided and two-sided CFM objectives share the} \nkh{same minimizer}.
 
 
 \paragraph{Gaussian FM = Diffusion Model.}
-We use the FM convention where $t=0$ denotes the source/prior and $t=1$ denotes the target/data:
+We use the \nkh{FM convention} where \nkh{$t=0$} denotes the \nkh{source/}prior and \nkh{$t=1$} denotes the \nkh{target/}data:
 \[
 p_{\mathrm{src}}=p_{\mathrm{prior}},\qquad p_{\mathrm{tgt}}=p_{\mathrm{data}}.
 \]
-By contrast, diffusion models typically index time from data to noise (i.e., $t=0$ is data and $t=1$ is prior). 
-Here, we adopt the FM convention indexing in the main discussion. For comparison, however, the VE and VP entries in \Cref{tb:interpolant_instances} are summarized in their usual diffusion-time indexing, where $t=0$ corresponds to data and $t=1$ to prior/noise.
+By contrast, \nkh{diffusion models} typically index time from data to noise (i.e., $t=0$ is data and $t=1$ is prior). 
+Here, \nkh{we} \nkh{adopt} the \nkh{FM convention} indexing in the main discussion. For comparison, however, the VE and VP entries in \Cref{tb:interpolant_instances} are summarized in their usual diffusion-time indexing, where $t=0$ corresponds to data and $t=1$ to prior/noise.
 If further $p_{\mathrm{src}}=\mathcal N(\bm 0,\rmI)$, then for fixed condition $\rvx_1\sim p_{\mathrm{data}}$, 
-the conditional path $p_t(\cdot |\rvx_1)$ is naturally chosen to be Gaussian, 
-while the target distribution $p_{\mathrm{tgt}}$ itself need not be Gaussian. We refer to this Gaussian conditional-path setting as \emph{Gaussian FM}.
+the \nkh{conditional path $p_t(\cdot |\rvx_1)$ is naturally chosen to be Gaussian}, 
+while the target distribution $p_{\mathrm{tgt}}$ itself need not be Gaussian. We refer to this Gaussian conditional-path setting as \emph{\nkh{Gaussian FM}}.
 Diffusion probability paths form an important subclass of such Gaussian
 paths. A generic Gaussian schedule, however, need not correspond to a valid
 forward diffusion SDE; the schedule must additionally satisfy the SDE
@@ -1696,7 +1835,7 @@ the scale of the data.}
 
 
 
-In the Gaussian FM setting, both the beam-like and spotlight-like conditional paths lead to training objectives that are  similar to the standard diffusion losses. As we will elaborate in \Cref{ch:all-equivalent}, Gaussian FM can in fact be equivalently interpreted as a diffusion model trained to predict the \emph{velocity}, under the linear schedule $a_t = 1-t$ and $b_t = t$. This perspective highlights that flow matching and diffusion are not fundamentally different, but rather two equivalent formulations that can be transformed into one another. The Gaussian FM objective is particularly appealing in practice: its loss function ($\E_{t,\rvx_t} \left[\norm{\rvv_\bphi(\rvx_t, t) - (\rvx_1 - \rvx_0)}_2^2\right]$) is simple, and it has been shown to achieve competitive performance at scale~\citep{esser2024scaling}. 
+In the Gaussian FM setting, both the beam-like and spotlight-like conditional paths lead to training objectives that are  similar to the standard diffusion losses. As we will elaborate in \Cref{ch:all-equivalent}, Gaussian FM can in fact be \nkh{equivalently interpreted} as a \nkh{diffusion model trained to predict the} \emph{\nkh{velocity}}, \nkh{under} the linear \nkh{schedule $a_t = 1-t$ and $b_t = t$}. This perspective highlights that flow matching and diffusion are not fundamentally different, but rather two equivalent formulations that can be transformed into one another. The \nkh{Gaussian FM objective} is particularly \nkh{appealing in practice:} its \nkh{loss function} ($\E_{t,\rvx_t} \left[\norm{\rvv_\bphi(\rvx_t, t) - (\rvx_1 - \rvx_0)}_2^2\right]$) is \nkh{simple,} and it has been shown to achieve competitive performance at scale~\citep{esser2024scaling}. 
 
 
 
@@ -1707,17 +1846,17 @@ We treat the general case where the endpoints $p_{\mathrm{src}}$ (at $t=0$) and 
 Our goal is to design, directly in trajectory space, a conditional flow that transports samples from $p_{\mathrm{src}}$ to $p_{\mathrm{tgt}}$ and yields a closed-form $\rvv_t(\rvx_t|\rvz)$ usable as a regression target.
 
 \paragraph{Motivation.}
-Instead of first designing conditional density path, we may directly specify a conditional flow map $\bPsi_{0\to t}(\cdot;\rvz)$ that moves samples along trajectories. This has two practical advantages: (i) it immediately yields a regression target for training via a time derivative along trajectories; (ii) on geometry-structured spaces (Riemannian manifolds, Lie groups, or constrained submanifolds), it is often natural to construct the conditional flow map 
-$\bPsi_{0\to t}$ directly from the geometry (e.g., geodesics, exponential maps, or premetrics)~\citep{lipman2024flow} which yields analytic, simulation-free target velocities for training.
+Instead of first designing conditional density path, we may directly specify a conditional flow map $\bPsi_{0\to t}(\cdot;\rvz)$ that moves samples along trajectories. This has \nkh{two} practical \nkh{advantages: (i) it} \nkh{immediately yields a} \nkh{regression target} for training \nkh{via a} \nkh{time derivative} along trajectories; \nkh{(ii)} \nkh{on geometry-structured spaces} (Riemannian manifolds, Lie groups, or constrained submanifolds), it is often \nkh{natural to construct} the conditional \nkh{flow} map 
+\nkh{$\bPsi_{0\to t}$ directly from} the \nkh{geometry} (e.g., geodesics, exponential maps, or premetrics)~\citep{lipman2024flow} which yields analytic, simulation-free target velocities for training.
 
 
 \paragraph{Conditional Affine Flow (Link to Proposition~\ref{closed-form-vf}).}
-We fix a conditioning variable $\rvz\sim\pi$ (e.g., $\rvz=\rvx_1\sim p_{\mathrm{tgt}}$ in one-sided “spotlight’’ training) and push forward $\rvx_0\sim p_{\mathrm{src}}$ through the time-varying \emph{conditional affine flow} 
+We fix a conditioning variable $\rvz\sim\pi$ (e.g., $\rvz=\rvx_1\sim p_{\mathrm{tgt}}$ in one-sided “spotlight’’ training) and push forward $\rvx_0\sim p_{\mathrm{src}}$ through the time-varying \emph{\nkh{conditional affine flow}} 
 \[
 \bPsi_{0\to t}(\rvx_0;\rvz) := \bm\mu_t(\rvz) + \rmA_t(\rvz) \rvx_0,\qquad t\in[0,1],
 \]
-where $\bm\mu_t(\rvz)\in\R^D$ and $\rmA_t(\rvz)\in\R^{D\times D}$ is invertible for $t\in(0,1)$. The boundary 
-$\rmA_0(\rvz)=\rmI,\ \bm\mu_0(\rvz)=\mathbf 0$ recovers $p_{\mathrm{src}}$ at $t=0$. It is standard to interpret boundary when $t\to1$ as a limit (the terminal map may concentrate mass on a lower-dimensional set or a point)\footnote{Allowing $\rmA_1(\rvz)$ to be singular (e.g., $\mathbf 0$) is compatible with invertibility on $(0,1)$ and causes the path to contract onto the prescribed endpoint at $t=1$.}. 
+where $\bm\mu_t(\rvz)\in\R^D$ and \nkh{$\rmA_t(\rvz)\in\R^{D\times D}$} \nkh{is invertible} for $t\in(0,1)$. The \nkh{boundary} 
+\nkh{$\rmA_0(\rvz)=\rmI,\ \bm\mu_0(\rvz)=\mathbf 0$ recovers $p_{\mathrm{src}}$ at $t=0$}. It is standard to interpret boundary when $t\to1$ as a limit (the terminal map may concentrate mass on a lower-dimensional set or a point)\footnote{Allowing $\rmA_1(\rvz)$ to be singular (e.g., $\mathbf 0$) is compatible with invertibility on $(0,1)$ and causes the path to contract onto the prescribed endpoint at $t=1$.}. 
 
 
 \subparagraph{Induced Conditional Path $p_t(\cdot|\rvz)$.}
@@ -1734,13 +1873,13 @@ first draw $\rvz \sim \pi$, then draw $\rvx_0 \sim p_{\mathrm{src}}$, and finall
 \]
 
 
-We remark that when $\bPsi_{0\to t}$ is affine in $\rvx_0$, then $p_t( \cdot | \rvz)$ is Gaussian 
-if and only if $p_{\mathrm{src}}$ is Gaussian. 
+We remark that \nkh{when $\bPsi_{0\to t}$ is affine in $\rvx_0$, then $p_t( \cdot | \rvz)$ is Gaussian} 
+\nkh{if and only if $p_{\mathrm{src}}$ is Gaussian.} 
 In particular, for arbitrary (non-Gaussian) $p_{\mathrm{src}}$, an affine flow yields a
 generally non-Gaussian $p_t(\cdot|\rvz)$.
 
 
-\subparagraph{Derived Conditional Velocity $\rvv_t(\cdot|\rvz)$.} The conditional velocity $\rvv_t(\cdot|\rvz)$ is obtained by $t$-differentiating the conditional flow map $\bPsi_{0\to t}$. Following the derivation in Proposition~\ref{closed-form-vf}, consider the \emph{conditional} ODE defined by the flow map $\bPsi_{0\to t}(\rvy;\rvz)$ with initial condition $\rvy$, where the goal is to identify the corresponding conditional velocity field $\rvv_t(\cdot|\rvz)$:
+\subparagraph{Derived Conditional Velocity $\rvv_t(\cdot|\rvz)$.} The conditional velocity $\rvv_t(\cdot|\rvz)$ is obtained by $t$-differentiating the conditional flow map $\bPsi_{0\to t}$. \nkh{Following} the \nkh{derivation in} Proposition~\ref{closed-form-vf}, consider the \emph{conditional} ODE defined by the flow map $\bPsi_{0\to t}(\rvy;\rvz)$ with initial condition $\rvy$, where the goal is to identify the corresponding conditional velocity field $\rvv_t(\cdot|\rvz)$:
 \[
 \frac{\diff}{\diff t} \bPsi_{0\to t}(\rvy;\rvz)
 = \rvv_t \Big(\underbrace{\bPsi_{0\to t}(\rvy;\rvz)}_{\rvx} \Big| \rvz\Big).
@@ -1778,13 +1917,13 @@ Since $\rvx_t=\bm\mu_t(\rvz)+\rmA_t(\rvz)\rvx_0$ and $\rmA_t(\rvz)$ is invertibl
 
 
 \subparagraph{One-Sided Conditioning ($\rvz=\rvx_1$).}
-Choosing $\bm\mu_t(\rvz)=b_t \rvz$ and $\rmA_t(\rvz)=a_t \rmI$ with $a_0=1,a_1=0$ and $b_0=0,b_1=1$ (with $a_t>0$ for $t\in(0,1)$) yields
+\nkh{Choosing $\bm\mu_t(\rvz)=b_t \rvz$ and $\rmA_t(\rvz)=a_t \rmI$ with $a_0=1,a_1=0$ and $b_0=0,b_1=1$} (with $a_t>0$ for $t\in(0,1)$) yields
 \[
 \rvx_t = a_t \rvx_0 + b_t \rvx_1,
 \qquad
 \rvv_t(\rvx|\rvx_1) = b_t' \rvx_1 + \frac{a_t'}{a_t} \bigl(\rvx-b_t\rvx_1\bigr).
 \]
-On paired samples $(\rvx_0,\rvx_1)$ (with $\rvx_t=a_t\rvx_0+b_t\rvx_1$), this simplifies to the usual CFM target:
+On paired samples $(\rvx_0,\rvx_1)$ (with $\rvx_t=a_t\rvx_0+b_t\rvx_1$), this \nkh{simplifies to} the \nkh{usual CFM target:}
 \[
 \rvv_t(\rvx_t|\rvx_1)=a_t' \rvx_0 + b_t' \rvx_1.
 \]
@@ -1803,14 +1942,14 @@ and the conditional velocity is
 i.e., the standard two-sided CFM target. 
 
 \subparagraph{Unconditional Gaussian Path as a Special Case.}
-If $\bm{\mu}_t$ is independent of $\rvz$ (denoted $\bm{\mu}(t)$) and 
-$\rmA_t = \tfrac{\sigma(t)}{\sigma(0)} \rmI$, then
+\nkh{If $\bm{\mu}_t$ is independent of $\rvz$} (denoted $\bm{\mu}(t)$) \nkh{and} 
+\nkh{$\rmA_t = \tfrac{\sigma(t)}{\sigma(0)} \rmI$,} then
 \[
 \bPsi_{0\to t}(\rvx_0)=\bm\mu(t)+\sigma(t) \frac{\rvx_0-\bm\mu(0)}{\sigma(0)},
 \quad
 \rvv_t(\rvx)=\bm\mu'(t)+\frac{\sigma'(t)}{\sigma(t)}\bigl(\rvx-\bm\mu(t)\bigr),
 \]
-which recovers the Gaussian density path and the closed-form velocity in Proposition~\ref{closed-form-vf}.
+which \nkh{recovers} the \nkh{Gaussian density path and} the closed-form \nkh{velocity in} Proposition~\ref{closed-form-vf}.
 
 
 
@@ -1819,17 +1958,17 @@ which recovers the Gaussian density path and the closed-form velocity in Proposi
 \subsection{Probability-Path-First vs. Flow-First Construction}
 
 The two constructions correspond to complementary Eulerian and Lagrangian
-descriptions of transport. The \emph{probability-path-first} (Eulerian)
-view begins by specifying a conditional density path
-$p_t(\cdot|\rvz)$ and then selects a compatible velocity field through the
-continuity equation. Because a density path alone generally does not
+descriptions of transport. The \emph{\nkh{probability-path-first}} \nkh{(Eulerian)}
+view begins by \nkh{specifying a conditional density path}
+\nkh{$p_t(\cdot|\rvz)$ and then selects a compatible velocity field through the}
+\nkh{continuity equation}. Because a density path alone generally does not
 determine the velocity uniquely, additional transport structure may be
 needed to select one.
 
-The \emph{flow-first} (Lagrangian) view instead specifies a conditional
-flow map $\bPsi_{0\to t}(\cdot|\rvz)$, which directly describes particle
+The \emph{\nkh{flow-first}} \nkh{(Lagrangian)} view instead \nkh{specifies a conditional}
+\nkh{flow map $\bPsi_{0\to t}(\cdot|\rvz)$}, which directly describes particle
 trajectories. The corresponding density path follows by pushforward, and
-when the map is invertible its Eulerian velocity is uniquely recovered as
+when the map is invertible \nkh{its Eulerian velocity is uniquely recovered as}
 \[
 \rvv_t
 =
@@ -1841,7 +1980,7 @@ Both constructions therefore describe the same kinds of transport objects
 from different starting points, but a prescribed density path need not
 select the same velocity as a separately prescribed flow map.
 
-The following table summarizes these contrasts. The takeaway: path-first is natural when conditional paths admit closed-form velocities; flow-first is natural when you have strong structural priors on trajectories.
+The following table summarizes these contrasts. The takeaway: \nkh{path-first is natural when conditional paths admit closed-form velocities;} \nkh{flow-first is natural when you have strong structural priors on trajectories.}
 
 
 \begin{table}[th!]
@@ -2065,6 +2204,42 @@ v^*(x,t)
 = \frac{\operatorname{Cov}(x_1 - x_0,\, x_t)}
        {\operatorname{Var}(x_t)}\, x.
 \]
+\begin{nknote}
+\noindent\textit{Proof that the Gaussian conditional expectation is linear.} Let $(A,B)$ be jointly Gaussian with $\E[A]=\E[B]=0$ and $\operatorname{Var}(B)>0$.
+
+\noindent\textit{Step 1: split off a leftover.} Define
+\[
+c:=\frac{\operatorname{Cov}(A,B)}{\operatorname{Var}(B)},\qquad R:=A-cB,
+\]
+so that $A=cB+R$ as an identity; $R$ contains whatever $cB$ does not capture.
+
+\noindent\textit{Step 2: the leftover is uncorrelated with $B$.}
+\[
+\operatorname{Cov}(R,B)=\operatorname{Cov}(A,B)-c\operatorname{Var}(B)
+=\operatorname{Cov}(A,B)-\frac{\operatorname{Cov}(A,B)}{\operatorname{Var}(B)}\operatorname{Var}(B)=0.
+\]
+
+\noindent\textit{Step 3: the pair $(R,B)$ is jointly Gaussian.} A random vector $Z$ is jointly Gaussian if every linear combination $u^\top Z$ is Gaussian. For any matrix $M$, $u^\top(MZ)=(M^\top u)^\top Z$ is Gaussian by that definition, so $MZ$ is jointly Gaussian. Apply this to
+\[
+\begin{pmatrix}R\\ B\end{pmatrix}
+=\begin{pmatrix}1&-c\\ 0&1\end{pmatrix}
+\begin{pmatrix}A\\ B\end{pmatrix}.
+\]
+
+\noindent\textit{Step 4: independence.} Jointly Gaussian variables with zero covariance are independent, so $R$ and $B$ are independent. Also $\E[R]=\E[A]-c\,\E[B]=0$, hence independence gives $\E[R\mid B=x]=0$.
+
+\noindent\textit{Step 5: take the conditional expectation.}
+\[
+\E[A\mid B=x]=c\,\E[B\mid B=x]+\E[R\mid B=x]=cx+0=\frac{\operatorname{Cov}(A,B)}{\operatorname{Var}(B)}\,x,
+\]
+where $\E[B\mid B=x]=x$ because we condition on $B$ taking that value.
+
+For the flow example, substitute $A=x_1-x_0$ and $B=x_t$:
+\[
+v^*(x,t)=\E[x_1-x_0\mid x_t=x]=\frac{\operatorname{Cov}(x_1-x_0,x_t)}{\operatorname{Var}(x_t)}\,x.
+\]
+The coefficient depends on $t$ but not on $x$, so the conditional expectation is linear in $x$. \hfill$\blacksquare$
+\end{nknote}
 A direct calculation gives
 \[
 \operatorname{Var}(x_t)
@@ -2168,7 +2343,7 @@ which progressively straightens the path between distributions while preserving 
 \subsection{Rectifying Flows: From Noisy Guesses to Structured Pairings}\label{subsec:rectify}
 
 \paragraph{Why Change the Coupling?}
-Under the independent coupling
+\nkh{Under the independent coupling}
 \[
 \pi(\rvx_0,\rvx_1)
 =
@@ -2188,11 +2363,11 @@ producing a dependent coupling that is subsequently used to define a new
 conditional interpolation.
 
 \paragraph{Rectify the Flow via Dependent Coupling.}
-Rather than relying on arbitrary pairings, we use a pre-trained diffusion model $\rvv_{\bphi^\times}(\cdot,t)$ as the drift in a PF-ODE to \emph{deterministically} transport each source point. Starting from $\rvz(0)=\rvz_0 \sim p_{\text{src}}$, we integrate
+\nkh{Rather than} relying on \nkh{arbitrary} \nkh{pairings,} we use a \nkh{pre-trained diffusion model $\rvv_{\bphi^\times}(\cdot,t)$ as} the \nkh{drift in a} \nkh{PF-ODE} \nkh{to} \emph{\nkh{deterministically}} \nkh{transport each source point}. Starting from $\rvz(0)=\rvz_0 \sim p_{\text{src}}$, we integrate
 \[
 \frac{\diff \rvz(t)}{\diff t} = \rvv_{\bphi^\times}(\rvz(t),t), \qquad t \in [0,1],
 \]
-to obtain $\hat\rvz_1 := \rvz(1)$ positioned near the data space learned from the pre-trained model. The resulting pair $(\rvz_0,\hat\rvz_1)$ forms a \emph{dependent coupling}: it follows a structured, model-guided path rather than an arbitrary interpolation. This idea extends naturally to affine reference paths of the form $\rvx_t = a_t \rvx_0 + b_t \rvx_1$, where $\rvx_0 \sim p_{\text{src}}$ and $\rvx_1 \sim p_{\text{tgt}}$.
+to obtain $\hat\rvz_1 := \rvz(1)$ positioned near the data space learned from the pre-trained model. The \nkh{resulting pair $(\rvz_0,\hat\rvz_1)$ forms a} \emph{\nkh{dependent coupling}}: it follows a structured, model-guided path rather than an arbitrary interpolation. This idea extends naturally to affine reference paths of the form $\rvx_t = a_t \rvx_0 + b_t \rvx_1$, where $\rvx_0 \sim p_{\text{src}}$ and $\rvx_1 \sim p_{\text{tgt}}$.
 
 
 
@@ -2215,7 +2390,7 @@ to obtain $\hat\rvz_1=\rvz(1)$ and the trajectory $\{\rvz(t)\}_{t\in[0,1]}$.
 \end{algorithm}
 
 \paragraph{Why It Works: Marginal-Preserving Structure.}
-Let $\bPhi_{0\to t}$ denote the flow map generated by the above ODE defined by the pre-trained diffusion $\rvv_{\bphi^\times}$; then $\rvz(t)=\bPhi_{0\to t}(\rvz_0)$ and $\hat\rvz_1=\bPhi_{0\to 1}(\rvz_0)$. The \texttt{Rectify} procedure pairs each source point with its flow endpoint, giving the deterministic joint
+Let $\bPhi_{0\to t}$ denote the flow map generated by the above ODE defined by the pre-trained diffusion $\rvv_{\bphi^\times}$; then $\rvz(t)=\bPhi_{0\to t}(\rvz_0)$ and $\hat\rvz_1=\bPhi_{0\to 1}(\rvz_0)$. The \texttt{Rectify} procedure pairs each source point with its flow endpoint, giving the \nkh{deterministic joint}
 \[
 \pi_{\text{Rectify}}(\rvz_0,\rvz_1)
 = p_{\text{src}}(\rvz_0) \delta \big(\rvz_1-\bPhi_{0\to 1}(\rvz_0)\big).
@@ -2237,8 +2412,8 @@ If $\rvv_{\bphi^\times}$ matches the oracle drift of a given reference path $\rv
 
 
 \paragraph{Summary.}
-Rectification replaces the independent endpoint coupling with a coupling
-induced by the learned flow. Under repeated \texttt{Reflow}, this can produce
+\nkh{Rectification replaces the independent endpoint coupling with a coupling}
+\nkh{induced by the learned flow}. Under repeated \texttt{Reflow}, this can produce
 marginal transport that is progressively easier to integrate with few
 numerical steps.
 
@@ -2256,7 +2431,7 @@ Independent pairings often induce irregular and meandering ODE trajectories betw
 Can we learn couplings that induce transport paths that are closer to straight lines between the two distributions, while still preserving the correct marginals?
 \end{question}
 
-This motivates \emph{\texttt{Reflow}}: repeatedly apply \texttt{Rectify} to update the coupling so that successive flows become easier to integrate.
+This motivates \emph{\texttt{Reflow}}: \nkh{repeatedly apply} \texttt{Rectify} \nkh{to update} the \nkh{coupling} \nkh{so} that \nkh{successive flows become easier to integrate}.
 
 \paragraph{Core Idea: Recursive Straightening via \texttt{Rectify}.}
 
@@ -2271,26 +2446,46 @@ known as \emph{\texttt{Reflow}}, tends to produce straighter trajectories that
 are easier to integrate accurately with a small number of numerical steps.
 The precise straightening guarantee is discussed later in
 \Cref{subsec:reflow-properties}.
+\begin{nknote}
+\noindent\textit{Why \texttt{Reflow} straightens trajectories, and why curvature can remain.}
+\begin{itemize}
+\item \textit{ODE trajectories cannot collide at the same time.} Flow matching learns $\rvv_{\bphi}(\rvx,t)$, defining $\dot{\rvz}_t=\rvv_{\bphi}(\rvz_t,t)$. Under uniqueness of ODE solutions,
+\[
+\rvz_t^{(a)}=\rvz_t^{(b)}\ \Longrightarrow\ \rvz_1^{(a)}=\rvz_1^{(b)}.
+\]
+Trajectories with different endpoints therefore cannot meet at the same $(\rvx,t)$. They may pass through the same spatial point at different times.
+\item \textit{\texttt{Reflow} encourages straightness.} Use the current ODE's endpoint pairs $(\rvz_0,\hat\rvz_1)$, then train on
+\[
+\rvz_t=(1-t)\rvz_0+t\hat\rvz_1,\qquad \dot{\rvz}_t=\hat\rvz_1-\rvz_0.
+\]
+This replaces curved journeys with constant-velocity, straight shortcuts as training targets.
+\item \textit{Curvature can remain.} Non-intersecting curved routes can have straight shortcuts that intersect at the same time. Conflicting targets are averaged:
+\[
+\rvv^*(\rvx,t)=\E\big[\hat\rvz_1-\rvz_0\,\big|\,\rvz_t=\rvx\big].
+\]
+This average can change along a generated trajectory, bending it. Straight training paths do not guarantee straight ODE trajectories.
+\end{itemize}
+\end{nknote}
 
 \paragraph{The \texttt{Reflow} Procedure.}
 Each iteration performs two steps:
 \begin{itemize} 
     \item \textbfs{Re-Fit Flow:} Train a new velocity field from samples of the current coupling: \begin{align} \bm{\phi}_{k+1} &= \arg\min_{\bm{\phi}} \mathcal{L}\left(\bm{\phi}\Big\vert \pi^{(k)}\right), \quad \text{where} \notag \\ \mathcal{L}\left(\bm{\phi}\Big\vert \pi^{(k)}\right) &:= \mathbb{E}_{t, (\rvz_0^{(k)}, \hat\rvz_1^{(k)})\sim \pi^{(k)}} \left[\left\|\rvv_{\bm{\phi}}(\rvz_t, t) - (\hat\rvz_1^{(k)} - \rvz_0^{(k)})\right\|^2\right] \label{eq:reflow-loss} \end{align} with $\rvz_t = (1-t)\rvz_0^{(k)} + t\hat\rvz_1^{(k)}$. 
     \item \textbfs{Generate New Coupling:} Solve the learned ODE starting from new source samples $\rvz_0^{(k+1)} \sim p_{\text{src}}$: \[ \hat\rvz_1^{(k+1)} \gets \rvz_0^{(k+1)} + \int_0^1 \rvv_{\bm{\phi}_{k+1}}(\rvz(t), t) \mathrm{d}t, \] and define the updated coupling: \[ \pi^{(k+1)}(\rvz_0, \rvz_1) := p_{\text{src}}(\rvz_0) \delta\left(\rvz_1 - \hat\rvz_1^{(k+1)}\right). \] \end{itemize}
-In other words, \texttt{Reflow} can be viewed as repeatedly applying the \texttt{Rectify} operator, producing a sequence of progressively refined couplings:
+In other words, \texttt{Reflow} can be viewed as repeatedly applying the \texttt{Rectify} operator, producing a \nkh{sequence of progressively refined couplings:}
 \begin{align}\label{eq:rectify-op}
     \pi^{(k+1)} = \texttt{Rectify} \left(\pi^{(k)}\right)
 \end{align}
-so that both the flow and the coupling evolve together, yielding progressively more stable transport paths.
+so that both the \nkh{flow and} the \nkh{coupling evolve together}, yielding progressively more stable transport paths.
 
 
 
 \subsection{Properties of \texttt{Reflow}}\label{subsec:reflow-properties}
 
-Two key theoretical properties drive the usefulness of \texttt{Reflow}: it reduces transport cost and it straightens the trajectories.
+\nkh{Two key theoretical properties} drive the usefulness of \texttt{Reflow}: it \nkh{reduces} \nkh{transport cost and} it \nkh{straightens} the \nkh{trajectories.}
 
 \paragraph{I. \texttt{Reflow} Never Increases Transport Cost.}
-Let $c(\rvy)$ be a convex cost function (e.g., $\|\rvy\|_2^p$ with $p \geq 1$). Each \texttt{Rectify} step forms a new coupling $(\rvz_0, \hat\rvz_1)$ whose cost is no worse than the original:
+\nkh{Let $c(\rvy)$ be} a \nkh{convex cost} \nkh{function} (e.g., $\|\rvy\|_2^p$ with $p \geq 1$). \nkh{Each} \texttt{Rectify} \nkh{step forms} a \nkh{new coupling} \nkh{$(\rvz_0, \hat\rvz_1)$ whose cost is no worse than the original}:
 \proppp{\texttt{Rectify} May Reduce Transport Costs}{rec-transport-cost}{
 Assuming an ideal velocity field $\rvv^* = \rvv_{\bm{\phi}^\times}$, we have:
 \[
@@ -2302,7 +2497,7 @@ Applying this result recursively shows that the \texttt{Reflow} process does not
 \paragraph{II. \texttt{Reflow} Straightens the Path.}
 Recursive application of \texttt{Reflow} promotes increasingly straight
 trajectories, although the straightness measure is not guaranteed to improve
-monotonically at every iteration. To measure this, define the \emph{straightness functional} of a path $\mathbf{Y} = \{\rvy_t\}_{t\in[0,1]}$ as
+monotonically at every iteration. To measure this, \nkh{define the} \emph{\nkh{straightness functional}} of a path $\mathbf{Y} = \{\rvy_t\}_{t\in[0,1]}$ as
 \[
 \mathcal{S}(\mathbf{Y}) := \int_0^1 \mathbb{E}\left[\left\|\rvy_1 - \rvy_0 - \frac{\mathrm{d}\rvy_t}{\mathrm{d}t} \right\|_2^2 \right]  \mathrm{d}t.
 \]
