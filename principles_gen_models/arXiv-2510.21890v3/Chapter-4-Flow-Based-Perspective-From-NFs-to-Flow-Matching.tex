@@ -1715,14 +1715,14 @@ Here, the expectation is taken over $p(\mathbf{x}_0, \mathbf{x}_1|\mathbf{x}_t)$
 
 
 \paragraph{II. One-Sided $\rvz = \rvx_0$ or $\rvx_1$ — ``Spotlight-Like'' Path.}
-We illustrate the conditional probability–path–first construction in the one-sided setting, considering the standard generative setup with $p_{\mathrm{src}}=\mathcal N(\bm 0,\rmI)$ and $p_{\mathrm{tgt}}=p_{\mathrm{data}}$.
+We illustrate the conditional probability–path–first construction in the one-sided setting, considering the standard generative setup with \nkh{$p_{\mathrm{src}}=\mathcal N(\bm 0,\rmI)$} and $p_{\mathrm{tgt}}=p_{\mathrm{data}}$.
 Crucially, this Gaussian source is not an additional assumption but a direct consequence of the conditional path defined below.
 A more general treatment of arbitrary endpoints will be given in \Cref{subsec:prob-path-flow}.
 
 \subparagraph{Choice of $\pi(\rvz)$.}
-We \nkh{take $\rvz=\rvx_1$} with $\pi(\rvz)=p_{\mathrm{data}}(\rvx_1)$ (the case $\rvz=\rvx_0\sim p_{\mathrm{prior}}$ follows analogously).
+We \nkh{take $\rvz=\rvx_1$} with $\pi(\rvz)=p_{\mathrm{data}}(\rvx_1)$, \nk{or $\rvz=\rvx_0$ with $\pi(\rvz)=p_{\mathrm{prior}}(\rvx_0)$, and derive both cases below.}
 
-\subparagraph{Choice of Conditional Path $p_t(\cdot|\rvz)$.}
+\subparagraph{Choice of Conditional Path $p_t(\cdot|\rvz)$ \nk{for $\rvz=\rvx_1$}.}
 For fixed $\rvx_1\sim p_{\mathrm{data}}$, define
 \[
 p_t(\rvx_t|\rvz=\rvx_1)=\mathcal N \big(\rvx_t; b_t \rvx_1, a_t^2 \rmI\big),
@@ -1736,14 +1736,14 @@ p_1(\cdot|\rvz=\rvx_1)=\delta(\cdot - \rvx_1).
 \nkh{Marginalizing over $\rvx_1$} yields $\{p_t\}_{t\in[0,1]}$ with
 \nkh{$p_0=\mathcal N(\bm 0,\rmI)$} (independent of $p_{\mathrm{data}}$) and \nkh{$p_1=p_{\mathrm{data}}$}.
 
-\subparagraph{Derived Conditional Velocity  $\rvv_t(\cdot|\rvz)$.}
+\subparagraph{Derived Conditional Velocity  $\rvv_t(\cdot|\rvz)$ \nk{for $\rvz=\rvx_1$}.}
 For $t\in(0,1)$ with $a_t>0$, \nkh{applying} Proposition~\ref{closed-form-vf} \nkh{to} the conditional Gaussian path gives
 \[
 \mathbf v_t(\rvx|\rvx_1)
 = b_t' \rvx_1 + \frac{a_t'}{a_t} \big(\rvx - b_t \rvx_1\big).
 \]
 
-\subparagraph{One-Sided CFM Objective.}
+\subparagraph{One-Sided CFM Objective \nk{for $\rvz=\rvx_1$}.}
 With $t\sim\mathcal U(0,1)$ (or any fixed sampling distribution) and $\rvx_1\sim p_{\mathrm{data}}$, the CFM loss becomes
 \begin{align}\label{eq:one-sided-cfm}
     \mathcal L_{\mathrm{CFM}}
@@ -1751,7 +1751,7 @@ With $t\sim\mathcal U(0,1)$ (or any fixed sampling distribution) and $\rvx_1\sim
 \Big\|\mathbf v_\phi(\rvx_t,t)-
 \Big[b_t'\rvx_1+\tfrac{a_t'}{a_t}\big(\rvx_t-b_t\rvx_1\big)\Big]\Big\|_2^2.
 \end{align}
-\subparagraph{Equivalence to Two-Sided Target.}
+\subparagraph{Equivalence to Two-Sided Target \nk{for $\rvz=\rvx_1$}.}
 For paired samples $(\rvx_0,\rvx_1)$ with $\rvx_t=a_t\rvx_0+b_t\rvx_1$,
 \[
 \mathbf v_t(\rvx_t|\rvx_1)
@@ -1759,6 +1759,53 @@ For paired samples $(\rvx_0,\rvx_1)$ with $\rvx_t=a_t\rvx_0+b_t\rvx_1$,
 = a_t'\rvx_0 + b_t'\rvx_1.
 \]
 \nk{Here $\rvx_t=a_t\rvx_0+b_t\rvx_1$ is the reparameterization of $\rvx_t\sim\mathcal N(b_t\rvx_1,a_t^2\rmI)$: write $\rvx_t=b_t\rvx_1+a_t\bm{\epsilon}$ with $\bm{\epsilon}\sim\mathcal N(\bm 0,\rmI)$ and identify $\bm{\epsilon}$ with $\rvx_0\sim p_{\mathrm{src}}=\mathcal N(\bm 0,\rmI)$.}
+\subparagraph{\nk{Conditional Path $p_t(\cdot|\rvz)$ for $\rvz=\rvx_0$.}}
+\begingroup\color{notesblue}
+Here $\pi(\rvz)=p_{\mathrm{prior}}(\rvx_0)$, and the path is induced by the interpolation $\rvx_t=a_t\rvx_0+b_t\rvx_1$ with $\rvx_1\sim p_{\mathrm{data}}$ independent of $\rvx_0$. Fix $\rvx_0$ and integrate over $\rvx_1$. For $b_t>0$,
+\begin{align*}
+p_t(\rvx|\rvx_0)
+&=\int\delta(\rvx-a_t\rvx_0-b_t\rvx_1)\,p_{\mathrm{data}}(\rvx_1)\,\diff\rvx_1\\
+&\overset{\delta\text{ scaling}}{=}\frac{1}{b_t^D}\int\delta\Big(\rvx_1-\frac{\rvx-a_t\rvx_0}{b_t}\Big)\,p_{\mathrm{data}}(\rvx_1)\,\diff\rvx_1\\
+&\overset{\text{sifting}}{=}\boxed{\frac{1}{b_t^D}\,p_{\mathrm{data}}\Big(\frac{\rvx-a_t\rvx_0}{b_t}\Big)}.
+\end{align*}
+Here $\rvx_0$ is the only conditioning variable; $\rvx_1$ has been integrated out. The conditional distribution is a scaled and shifted copy of the data distribution. At the endpoints,
+\[
+p_0(\rvx|\rvx_0)=\delta(\rvx-\rvx_0),
+\qquad
+p_1(\rvx|\rvx_0)=p_{\mathrm{data}}(\rvx),
+\]
+where the first is read off directly from $\rvx_t=\rvx_0$ at $t=0$, since the formula above requires $b_t>0$. Marginalizing over $\rvx_0\sim p_{\mathrm{prior}}$ therefore gives $p_0=p_{\mathrm{prior}}$ and $p_1=p_{\mathrm{data}}$. Unlike the case $\rvz=\rvx_1$, the source here is the chosen $\pi$ rather than a consequence of the path, so $p_{\mathrm{prior}}$ need not be Gaussian.
+\endgroup
+
+\subparagraph{\nk{Derived Conditional Velocity $\rvv_t(\cdot|\rvz)$ for $\rvz=\rvx_0$.}}
+\begingroup\color{notesblue}
+Differentiate the interpolation while keeping the sampled endpoints fixed:
+\[
+\frac{\diff\rvx_t}{\diff t}=a_t'\rvx_0+b_t'\rvx_1.
+\]
+Substitute $\rvx_1=(\rvx_t-a_t\rvx_0)/b_t$:
+\[
+\frac{\diff\rvx_t}{\diff t}=a_t'\rvx_0+\frac{b_t'}{b_t}\big(\rvx_t-a_t\rvx_0\big).
+\]
+Thus the conditional velocity field is
+\[
+\boxed{\mathbf v_t(\rvx|\rvx_0)=a_t'\rvx_0+\frac{b_t'}{b_t}\big(\rvx-a_t\rvx_0\big).}
+\]
+At a sampled point $\rvx_t=a_t\rvx_0+b_t\rvx_1$,
+\[
+\mathbf v_t(\rvx_t|\rvx_0)
+=a_t'\rvx_0+\frac{b_t'}{b_t}\big(\rvx_t-a_t\rvx_0\big)
+=a_t'\rvx_0+b_t'\rvx_1.
+\]
+\endgroup
+
+\subparagraph{\nk{Shared Two-Sided Target.}}
+\begingroup\color{notesblue}
+For either choice of $\rvz$, the conditional velocity at a sampled point equals $a_t'\rvx_0+b_t'\rvx_1$, so with $t\sim\mathcal U(0,1)$ the objective becomes
+\[
+\boxed{\mathcal L_{\mathrm{CFM}}=\E_{t,\rvx_0,\rvx_1}\big\|\mathbf v_\phi(\rvx_t,t)-\big(a_t'\rvx_0+b_t'\rvx_1\big)\big\|_2^2.}
+\]
+\endgroup
 Thus the one-sided loss regresses to the \emph{conditional expectation} of the two-sided target given $\rvx_t$:
 \[
 \mathbf v^*(\rvx,t)=\E \big[a_t'\rvx_0 + b_t'\rvx_1 | \rvx_t=\rvx\big],
