@@ -7,7 +7,7 @@ description: Keep Nikhil's daily paper-reading log in the LaTeX project `paper_n
 
 One LaTeX project, `paper_notes/` (repo root), one entry per paper.
 - `main.tex` — `\input`s every entry in chronological order, above the `% ENTRIES-END` marker.
-- `preamble.tex` — packages, the `\paper` header macro, section macros, math shorthands (`\R \E \N \KL \diff \argmin \argmax \Tr`). Add new shorthands here, not in entries.
+- `preamble.tex` — packages, the `\paper` header macro, section macros, math shorthands (`\R \E \N \KL \diff \argmin \argmax \Tr \Cov \Var`). Add new shorthands here, not in entries.
 - `papers/YYYY-MM-DD_<slug>.tex` — one file per paper. Slug = arXiv id (e.g. `2510.21890`), or a short kebab-case title if there is none.
 
 ## Phase 1 — header (do this immediately when given links)
@@ -44,7 +44,8 @@ never invent content):
 ```
 - Source the bullets from what Nikhil said in the discussion. Your own explanations count only where he agreed with
   or adopted them. If unsure which section a point belongs in, pick the closest and mention it in one line.
-- Bullets are crisp: one idea each, no filler. Use nested itemize for sub-points.
+- **Concise:** each bullet is one idea in 2–5 sentences max (a key display equation may be added). No sub-bullet
+  breakdowns, no filler; keep only the essential derivation step, not every side result from the discussion.
 - On repeat calls, merge into existing sections (add bullets; edit a bullet only if he revised that point) rather than duplicating them.
 
 ## Math
@@ -55,5 +56,8 @@ expressions; `\[ ... \]` or `align*` for equations/derivations. Don't force math
 
 ## Build
 If LaTeX is installed: from `paper_notes/`, `latexmk -pdf -interaction=nonstopmode -file-line-error -outdir=build main.tex`
-(on macOS first `export PATH=/Library/TeX/texbin:$PATH`), then check the log for lines starting `!`. If it isn't
-installed, skip the build and say so. Don't commit unless asked.
+(on macOS first `export PATH=/Library/TeX/texbin:$PATH`), then check the log for lines starting `!`. A
+`File 'x.sty' not found` error means a missing package: with TinyTeX/TeX Live, find it with
+`tlmgr search --global --file /x.sty` and add it with `tlmgr install <pkg>`. If it isn't
+installed, skip the build and say so. After a successful build, send/show `build/main.pdf` to the user if your
+environment can share files; math doesn't render reliably in chat. Don't commit unless asked.

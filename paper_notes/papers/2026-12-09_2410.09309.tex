@@ -1,0 +1,14 @@
+\paper{Adaptive Compliance Policy: Learning Approximate Compliance for Diffusion Guided Control}{2026-12-09}{https://adaptive-compliance.github.io/}{2410.09309}
+
+\questions
+\begin{itemize}
+  \item \textbf{Why predict $x_v$ and $k_{\text{low}}$ instead of the force $f$?} Since $k_{\text{low}} = g(\lVert f\rVert)$ and $x_v = x_{\text{ref}} + f/k_{\text{low}}$, predicting $(x_{\text{ref}}, f)$ and computing the rest at execution gives the same controller inputs and rules out inconsistent outputs. A separate stiffness output only adds information if its labels come from a real stiffness estimate.
+\end{itemize}
+
+\directions
+\begin{itemize}
+  \item \textbf{Estimate the demonstrator's stiffness from random perturbations} $z$ injected during kinesthetic teaching, instead of ACP's heuristic labels. From $f_h = k(x_{\text{ref}} - x) + n_f$ alone, $k$ is unidentifiable: the intent $x_{\text{ref}}$ is unobserved and drives $x$. If $z$ is independent of intent and noise (random, unpredictable), small (linear regime), fast (above the voluntary band, $\gtrsim 3$--$5$\,Hz) and spans all directions, taking covariances with $z$ isolates the spring:
+    \[ \Cov(f_h, z) = k\underbrace{\Cov(x_{\text{ref}}, z)}_{0} - k\Cov(x, z) + \underbrace{\Cov(n_f, z)}_{0}
+       \;\Longrightarrow\; \hat k = -\frac{\Cov(f_h, z)}{\Cov(x, z)}, \]
+    or $\hat K = -\Sigma_{fz}\Sigma_{xz}^{-1}$ in $N$-D. Accuracy depends on how large a response $z$ causes relative to voluntary motion and noise, not on whether position or force is injected. Caveat: perturbations make the human stiffen, and the result is still the human's stiffness, which must be mapped to the robot.
+\end{itemize}
