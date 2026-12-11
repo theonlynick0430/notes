@@ -44,8 +44,16 @@ never invent content):
 ```
 - Source the bullets from what Nikhil said in the discussion. Your own explanations count only where he agreed with
   or adopted them. If unsure which section a point belongs in, pick the closest and mention it in one line.
-- **Concise:** each bullet is one idea in 2–5 sentences max (a key display equation may be added). No sub-bullet
-  breakdowns, no filler; keep only the essential derivation step, not every side result from the discussion.
+- **One bullet per insight/question/direction.** Related sub-points of one idea (e.g. a theorem's goal, proof and
+  notation) go in the same bullet, in that order: goal first, then proof. 2–5 sentences max (plus at most one key
+  display equation). No sub-bullets.
+- **Concision over articulation.** Terse, note-style: incomplete sentences, abbreviations (thm, asm, ctrl, dir, w/,
+  vs., s.t.) and symbols ($\Rightarrow$, $\exists$) are fine; cut descriptive filler and side results. Ideas must
+  still be unambiguous. Only what he asked for: drop points he says to remove.
+- **Proofs are exempt from concision:** fully explicit, every step written out (no "it follows"), one step per
+  `align*` line with its reason in a right-hand column after the step (`&& \text{(by def.\ of $f$)}`), not on the sign.
+  Write "by def." for definitions and "asm.\ X" only for the paper's actual assumptions. End with
+  $\blacksquare$.
 - On repeat calls, merge into existing sections (add bullets; edit a bullet only if he revised that point) rather than duplicating them.
 
 ## Math
