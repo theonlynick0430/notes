@@ -1,0 +1,20 @@
+\paper{Force2Act: A Force-Aware Visuomotor Policy for Generalizable Compliant Robot Manipulation}{2026-12-11}{https://magiclab-nus.github.io/Force2Act/}{2611.29208}
+
+\directions
+\begin{itemize}
+  \item \textbf{Learned action scale (generalize relative force to actions).} Predict $\hat a = s\,h$, $s > 0$; physical error $e = \hat a - a$.
+
+    \smallskip
+    \textit{Three ways to train w/ MSE:}
+    \begin{alignat*}{3}
+      &\text{(A) $s$ detached:} \quad && L = \tfrac12 \big(h - a/\operatorname{sg}(s)\big)^2, \quad && \partial_h L = e/s, \quad \partial_s L = 0 \\
+      &\text{(B) $s$ learned end-to-end:} \quad && L = \tfrac12 (h - a/s)^2, && \partial_s L = (h - a/s)\, a/s^2 \\
+      &\text{(C) physical MSE:} \quad && L = \tfrac12 (s h - a)^2, && \partial_h L = s\,e, \quad \partial_s L = h\,e
+    \end{alignat*}
+    (A) $\Rightarrow$ unit-scale targets, error weighted relative to scale. \\
+    (B) $\Rightarrow$ degenerate: at $h = 0$, $L = a^2/2s^2 \to 0$ as $s \to \infty$; model makes the grading easier instead of predicting better. \\
+    (C) $\Rightarrow$ no shortcut, but absolute weighting: $\partial_h L = s^2 (h - a/s)$, so fine motions (small $s$) get vanishing grads for the same relative error.
+
+    \smallskip
+    \textit{Vs.\ scale computed from history (Force2Act-style):} normalizes to $\approx 1$ even through transitions (onsets, accel., contact changes, where history lags); depends on the state/context rather than the policy's own past outputs (less train-test dist.\ shift).
+\end{itemize}
