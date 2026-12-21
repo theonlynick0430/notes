@@ -2,7 +2,7 @@
 
 \insights
 \begin{itemize}
-  \item \textbf{Thm 1: one free axis (along $f$) suffices.} Goal: stiff ctrl dictates $v$; if $v$ points into a surface, force grows $\sim k_{\text{high}} \times$ error. Claim: for any $v_0$, $\exists\, \alpha \ge 0$ s.t.\ $v = v_0 + \alpha f$ satisfies all contact constraints $n_i^\top v \ge 0$, i.e.\ a single free direction $f$ serves all $m$ contacts. Proof ($m$ contacts; unit normals $n_i$, forces $\lambda_i$), $\forall i$:
+  \item \textbf{Thm 1: one free axis along $f$ suffices.} A stiff ctrl dictates $v$, so if $v$ points into a surface, force grows like $k_{\text{high}}$ times the error. Claim: for any $v_0$ there is an $\alpha \ge 0$ s.t.\ $v = v_0 + \alpha f$ satisfies all contact constraints $n_i^\top v \ge 0$. So a single free direction $f$ serves all $m$ contacts. Proof with $m$ contacts, unit normals $n_i$ and forces $\lambda_i$. For every $i$,
     \begin{align*}
       n_i^\top f &= n_i^\top \sum_{j=1}^m \lambda_j n_j && \text{(by def.\ of $f$)} \\
       &= \sum_{j=1}^m \lambda_j\, n_i^\top n_j && \text{(linearity)} \\
@@ -10,22 +10,22 @@
       &> 0 && \text{(asm.\ II: $\lambda_i > 0$, $\lambda_j \ge 0$; asm.\ III: $n_i^\top n_j \ge 0$)}
     \end{align*}
     so $n_i^\top v = n_i^\top v_0 + \alpha\, n_i^\top f \ge 0$ for large enough $\alpha$. $\blacksquare$
-    Note: existence result only ($\exists$ motion along $f$ satisfying all contact constraints); $\alpha$ is a speed, not necessarily tied to compliance/stiffness.
-    Paper's $J = [n_1, \dots, n_m]^\top \in \R^{m \times N}$.
+    This is an existence result only. $\alpha$ is a speed, not necessarily tied to compliance or stiffness.
+    The paper writes $J = [n_1, \dots, n_m]^\top \in \R^{m \times N}$.
 \end{itemize}
 
 \questions
 \begin{itemize}
-  \item \textbf{Why predict $x_v$, $k_{\text{low}}$ instead of $f$?} Labels: $k_{\text{low}} = g(\lVert f \rVert)$, $x_v = x_{\text{ref}} + f/k_{\text{low}}$ $\Rightarrow$ predicting $(x_{\text{ref}}, f)$ and computing the rest at execution gives same ctrl inputs, no inconsistent outputs. Separate stiffness output only useful if labels come from a real stiffness estimate.
+  \item \textbf{Why predict $x_v$ and $k_{\text{low}}$ instead of $f$?} Labels are $k_{\text{low}} = g(\lVert f \rVert)$ and $x_v = x_{\text{ref}} + f/k_{\text{low}}$. So predicting $x_{\text{ref}}$ and $f$, and computing the rest at execution, gives the same ctrl inputs w/o inconsistent outputs. A separate stiffness output is only useful if labels come from a real stiffness estimate.
 \end{itemize}
 
 \directions
 \begin{itemize}
-  \item \textbf{Estimate demonstrator stiffness via random perturbations} $z$ during kinesthetic teaching (vs.\ ACP's heuristic labels). From $f_h = k(x_{\text{ref}} - x) + n_f$ alone, $k$ is unidentifiable ($x_{\text{ref}}$ unobserved). Inject $z$ indep.\ of the intended motion $x_{\text{ref}}$ (and of noise) $\Rightarrow$ covariance w/ $z$ isolates the spring:
+  \item \textbf{Estimate demonstrator stiffness via random perturbations $z$} during kinesthetic teaching, instead of ACP's heuristic labels. From $f_h = k(x_{\text{ref}} - x) + n_f$ alone, $k$ is unidentifiable since $x_{\text{ref}}$ is unobserved. Inject $z$ independent of the intended motion $x_{\text{ref}}$ and of the noise, so covariance w/ $z$ isolates the spring:
     \[ \Cov(f_h, z) = k\underbrace{\Cov(x_{\text{ref}}, z)}_{0} - k\Cov(x, z) + \underbrace{\Cov(n_f, z)}_{0}
        \;\Longrightarrow\; \hat k = -\frac{\Cov(f_h, z)}{\Cov(x, z)}. \]
-    Catch: the human also reacts to $z$. First $\sim$50\,ms = passive muscle/tendon response (the stiffness we want); $\sim$50--100\,ms = reflexes; after $\sim$100--150\,ms = voluntary correction, which moves $x_{\text{ref}}$ with $z$ and biases $\hat k$ (human looks stiffer). So measure covariances only within $\sim$50\,ms of each push (or use $z$ faster than $\sim$3--5\,Hz), with small, unpredictable pushes so the human doesn't co-contract.
-  \item \textbf{Extend to rotational compliance (trans./rot.\ separate, wrench about sensor).} Same recipe as $f$, applied to $\tau$ ($p, R$ = sensor pose).
+    Catch: the human also reacts to $z$. The first $\sim$50\,ms is the passive muscle and tendon response, which is the stiffness we want. Reflexes kick in at $\sim$50--100\,ms. After $\sim$100--150\,ms comes voluntary correction, which moves $x_{\text{ref}}$ with $z$ and biases $\hat k$, making the human look stiffer. So measure covariances only within $\sim$50\,ms of each push, or use $z$ faster than $\sim$3--5\,Hz. Keep pushes small and unpredictable so the human doesn't co-contract.
+  \item \textbf{Extend to rotational compliance.} Translation and rotation handled separately, w/ the wrench taken about the sensor. Same recipe as for $f$, applied to $\tau$, where $p, R$ is the sensor pose.
     Labels:
     \begin{align*}
       k_{\text{low}} &= g(\lVert f \rVert), & p_v &= p_{\text{ref}} + f / k_{\text{low}} \\

@@ -2,7 +2,7 @@
 
 \directions
 \begin{itemize}
-  \item \textbf{Learned action scale (generalize relative force to actions).} Predict $\hat a = s\,h$, $s > 0$; physical error $e = \hat a - a$.
+  \item \textbf{Learned action scale to generalize relative force to actions.} Predict $\hat a = s\,h$ with $s > 0$, and physical error $e = \hat a - a$.
 
     \smallskip
     \textit{Three ways to train w/ MSE:}
@@ -11,10 +11,10 @@
       &\text{(B) $s$ learned end-to-end:} \quad && L = \tfrac12 (h - a/s)^2, && \partial_s L = (h - a/s)\, a/s^2 \\
       &\text{(C) physical MSE:} \quad && L = \tfrac12 (s h - a)^2, && \partial_h L = s\,e, \quad \partial_s L = h\,e
     \end{alignat*}
-    (A) $\Rightarrow$ unit-scale targets, error weighted relative to scale. \\
-    (B) $\Rightarrow$ degenerate: at $h = 0$, $L = a^2/2s^2 \to 0$ as $s \to \infty$; model makes the grading easier instead of predicting better. \\
-    (C) $\Rightarrow$ no shortcut, but absolute weighting: $\partial_h L = s^2 (h - a/s)$, so fine motions (small $s$) get vanishing grads for the same relative error.
+    (A) gives unit-scale targets, w/ error weighted relative to scale. \\
+    (B) is degenerate. At $h = 0$, $L = a^2/2s^2 \to 0$ as $s \to \infty$, so the model makes the grading easier instead of predicting better. \\
+    (C) has no shortcut but weights errors absolutely. $\partial_h L = s^2 (h - a/s)$, so fine motions with small $s$ get vanishing grads for the same relative error.
 
     \smallskip
-    \textit{Vs.\ scale computed from history (Force2Act-style):} normalizes to $\approx 1$ even through transitions (onsets, accel., contact changes, where history lags); depends on the state/context rather than the policy's own past outputs (less train-test dist.\ shift).
+    \textit{Vs.\ scale computed from history, as in Force2Act.} A learned scale normalizes to $\approx 1$ even through transitions like onsets, accelerations and contact changes, where history lags. It also depends on the state and context rather than the policy's own past outputs, so less train-test distribution shift.
 \end{itemize}

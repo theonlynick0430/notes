@@ -47,9 +47,15 @@ never invent content):
 - **One bullet per insight/question/direction.** Related sub-points of one idea (e.g. a theorem's goal, proof and
   notation) go in the same bullet, in that order: goal first, then proof. 2–5 sentences max (plus at most one key
   display equation). No sub-bullets.
-- **Concision over articulation.** Terse, note-style: incomplete sentences, abbreviations (thm, asm, ctrl, dir, w/,
-  vs., s.t.) and symbols ($\Rightarrow$, $\exists$) are fine; cut descriptive filler and side results. Ideas must
-  still be unambiguous. Only what he asked for: drop points he says to remove.
+- **Concise and informal, but easy to read:**
+  1. As concise as possible without becoming hard to read. Cut descriptive filler and side results; ideas must stay
+     unambiguous.
+  2. Sentences can be informal (short, abrupt, incomplete is fine).
+  3. Abbreviations are recommended (GT, obs, thm, w/, vs.) but shouldn't be abused.
+  4. Symbols are recommended, especially for inputs, models and outputs (e.g. obs $o_t$, policy $\pi_\theta$, action
+     chunk $a_{t:t+H}$), but shouldn't be abused (no chains of parentheses, semicolons, `=` and arrows that make a
+     bullet read like a code comment).
+- **Only what he asked for:** drop points he says to remove.
 - **Proofs are exempt from concision:** fully explicit, every step written out (no "it follows"), one step per
   `align*` line with its reason in a right-hand column after the step (`&& \text{(by def.\ of $f$)}`), not on the sign.
   Write "by def." for definitions and "asm.\ X" only for the paper's actual assumptions. End with

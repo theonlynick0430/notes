@@ -1,0 +1,8 @@
+\paper{$\pi_1$: Action-native pre-training for long-horizon reasoning and dexterous control}{2026-12-16}{https://www.pi.website/blog/pi1}{}
+
+\insights
+\begin{itemize}
+  \item \textbf{Backbone training is one teacher-forced pass.} Input is obs $o_t$, prompt $\ell$ and memory $m_t$, followed by task reasoning, motion reasoning, and FAST tokens for the action chunk $a_{t:t+H}$. Reasoning supervised at every token w/ next-token prediction, using the annotated trace as GT. Actions only supervised at the end, conditioned on the full GT trace, since they aren't interleaved w/ reasoning.
+  \item \textbf{Conditioning on the KV cache.} Expert has its own weights, same \#layers as the backbone, and attends to it at every layer $l$. Queries come from the noisy action tokens $a^\tau$. Keys and values are the backbone's $K_b^l, V_b^l$ w/ the action tokens' own $K_a^l, V_a^l$ appended. $K_b^l, V_b^l$ computed once per obs and cached for all denoising steps, w/ stop-grad.
+  \item \textbf{Speculative decoding (DFlash) for real-time reasoning.} Small block-diffusion draft head guesses the next $k$ tokens at once. Backbone checks all $k$ in one pass, same teacher-forcing trick as training, so it gets its own next-token prediction at every position. Accept guesses up to the first disagreement and use the backbone's token there. Always $\geq 1$ token per pass and output matches the backbone, so never worse than regular autoregressive decoding.
+\end{itemize}
