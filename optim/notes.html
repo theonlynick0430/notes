@@ -1,0 +1,444 @@
+<title>Numerical Optimization Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one continuous scroll like a PDF; sticky table of contents on the left (chapter → result);
+   each result is a section with one large plot and the argument beside it. TOC moves to the top on narrow screens. */
+:root {
+  --bg: #f4f6f9; --panel: #ffffff; --fg: #161a21; --muted: #5b6474; --rule: #dbe0e8; --grid: #eceff4;
+  --phi: #161a21; --armijo: #2f5bd3; --curv: #c4660f; --mvt: #b02f8e; --wolfe: #2e8b57; --strong: #17573a;
+  --bound: #7f8898; --bad: #c8322b; --tan: #0b8a99;
+  --f-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1116; --panel: #161a21; --fg: #e5e8ee; --muted: #9aa3b3; --rule: #2a303b; --grid: #1e232c;
+  --phi: #e5e8ee; --armijo: #7f9cff; --curv: #f0a14f; --mvt: #e472c9; --wolfe: #4cc487; --strong: #9be6bf;
+  --bound: #6d7686; --bad: #ff6b61; --tan: #45d0df; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e1116; --panel: #161a21; --fg: #e5e8ee; --muted: #9aa3b3; --rule: #2a303b; --grid: #1e232c;
+  --phi: #e5e8ee; --armijo: #7f9cff; --curv: #f0a14f; --mvt: #e472c9; --wolfe: #4cc487; --strong: #9be6bf;
+  --bound: #6d7686; --bad: #ff6b61; --tan: #45d0df; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.page { max-width: 1480px; margin: 0 auto; padding-block: 28px 64px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); max-height: calc(100vh - 40px); overflow-y: auto; font-size: 13.5px; }
+.toc .book { font: 600 17px/1.2 var(--f-display); margin: 0 0 2px; }
+.toc .src { font-size: 12px; color: var(--muted); margin: 0 0 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc a { color: inherit; text-decoration: none; display: block; padding: 4px 10px; border-left: 2px solid var(--rule); }
+.toc a:hover { background: var(--panel); }
+.toc .ch > a { font-weight: 600; border-left-color: transparent; padding-left: 0; margin-bottom: 4px; }
+.toc .ch ol a { color: var(--muted); }
+.toc .ch ol a .tag { font-family: var(--f-mono); font-size: 11.5px; display: block; }
+.toc a[aria-current="true"] { color: var(--fg); border-left-color: var(--fg); background: var(--panel); }
+@media (max-width: 1100px) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .toc { position: static; max-height: none; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+}
+.content { min-width: 0; display: grid; gap: 56px; }
+.chapter { display: grid; gap: 28px; scroll-margin-top: 20px; }
+.chapter > h2 { font: 600 clamp(22px, 3vw, 28px)/1.15 var(--f-display); margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--rule); text-wrap: balance; }
+.chapter > h2 .num { color: var(--muted); font-weight: 500; margin-right: 8px; }
+.result { scroll-margin-top: 20px; }
+header { display: grid; gap: 6px; margin-bottom: 18px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.result h3 { font-family: var(--f-display); font-weight: 600; font-size: clamp(20px, 2.6vw, 24px); line-height: 1.15; margin: 0; text-wrap: balance; }
+.statement { max-width: 72ch; color: var(--muted); margin: 4px 0 0; }
+.statement b { color: var(--fg); font-weight: 600; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; padding: 14px 16px; background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 16px; }
+.ctl { display: grid; gap: 6px; min-width: 0; }
+.ctl > span { font-size: 12px; color: var(--muted); font-family: var(--f-mono); }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button, .btn { font: 500 13px var(--f-body); color: var(--fg); background: transparent; border: 1px solid var(--rule);
+  padding: 5px 10px; border-radius: 6px; cursor: pointer; }
+.seg button[aria-pressed="true"], .btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.slider { display: flex; align-items: center; gap: 10px; }
+.slider input { width: 160px; accent-color: var(--armijo); }
+#wl-c2 { accent-color: var(--curv); }
+.slider output { font-family: var(--f-mono); font-size: 13px; min-width: 3.2em; font-variant-numeric: tabular-nums; }
+button:focus-visible, input:focus-visible, .arg .st:focus-visible { outline: 2px solid var(--armijo); outline-offset: 2px; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.plots { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 10px 12px; min-width: 0; }
+.plots svg { display: block; width: 100%; height: auto; touch-action: none; cursor: ew-resize; user-select: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 6px 0; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend svg { width: 26px; height: 10px; }
+
+.side { display: grid; gap: 12px; min-width: 0; }
+.arg { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; }
+.arg h2 { font: 600 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+.arg .st { margin: 0; padding: 8px 10px; border-radius: 6px; border-left: 3px solid var(--rule); cursor: default; transition: background .15s, border-color .15s; }
+.arg .st:hover, .arg .st:focus { background: var(--bg); border-left-color: var(--fg); }
+.arg .st b { display: block; margin-bottom: 2px; }
+.arg .st { font-size: 14px; }
+.arg .k { font-family: var(--f-mono); font-size: 13px; }
+.warn { border-left: 3px solid var(--bad); padding: 6px 10px; color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); border-radius: 0 6px 6px 0; font-size: 13.5px; }
+.hint { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+
+.probe { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 16px; }
+.probe h3 { font: 600 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.probe table { width: 100%; border-collapse: collapse; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.probe td { padding: 4px 0; border-top: 1px solid var(--grid); vertical-align: top; }
+.probe td:last-child { text-align: right; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 500; }
+.ok { background: color-mix(in srgb, var(--wolfe) 18%, transparent); color: var(--wolfe); }
+.no { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+
+/* svg */
+.ax { stroke: var(--muted); stroke-width: 1; }
+.gridl { stroke: var(--grid); stroke-width: 1; }
+.tick { fill: var(--muted); font: 11px var(--f-mono); }
+.axlbl { fill: var(--muted); font: italic 13px "Times New Roman", Times, serif; }
+.lbl { font: 600 12px var(--f-mono); }
+.phi { fill: none; stroke: var(--phi); stroke-width: 2.4; }
+.tan0 { fill: none; stroke: var(--bound); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.lline { fill: none; stroke: var(--armijo); stroke-width: 2; }
+.phi-down { fill: none; stroke: var(--phi); stroke-width: 2.4; stroke-opacity: .22; }
+.phi-up { fill: none; stroke: var(--phi); stroke-width: 2.4; stroke-opacity: .55; stroke-dasharray: 7 5; }
+.gauge { stroke: var(--curv); stroke-width: 3; stroke-linecap: round; }
+.secant { fill: none; stroke: var(--mvt); stroke-width: 5; stroke-opacity: .3; }
+.mvtt { fill: none; stroke: var(--mvt); stroke-width: 2; }
+.infl { stroke: var(--bound); stroke-width: 1.4; stroke-dasharray: 2 4; }
+.probel { stroke: var(--fg); stroke-width: 1; stroke-opacity: .5; }
+svg g[data-g] { transition: opacity .2s; }
+svg[data-focus] g[data-g] { opacity: .12; }
+svg[data-focus="1"] g[data-g~="1"], svg[data-focus="2"] g[data-g~="2"], svg[data-focus="3"] g[data-g~="3"] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="page">
+<nav class="toc" aria-label="Contents">
+  <p class="book">Numerical Optimization</p>
+  <p class="src">Nocedal &amp; Wright, 2nd ed.</p>
+  <ol>
+    <li class="ch"><a href="#ch3">3 · Line Search Methods</a>
+      <ol>
+        <li><a href="#wolfe-existence"><span class="tag">Lemma 3.1</span>Wolfe Existence</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+
+<main class="content">
+<section class="chapter" id="ch3" data-toc>
+<h2><span class="num">3</span>Line Search Methods</h2>
+
+<article class="result" id="wolfe-existence" data-toc>
+  <header>
+    <div class="eyebrow">Lemma 3.1 · p. 35</div>
+    <h3>Wolfe Existence</h3>
+    <p class="statement">If <b>f is C¹</b>, <b>p<sub>k</sub> is a descent direction</b>, <b>f is bounded below along the ray</b> and
+      <b>0 &lt; c₁ &lt; c₂ &lt; 1</b>, an open interval of step lengths satisfies the Wolfe and strong Wolfe conditions.
+      Plotted: φ(α) = f(x<sub>k</sub> + αp<sub>k</sub>).</p>
+  </header>
+
+  <section class="controls" aria-label="Controls">
+    <div class="ctl"><span>φ(α)</span>
+      <div class="seg" id="wl-presets"></div></div>
+    <div class="ctl"><span>c₁ (sufficient decrease)</span>
+      <div class="slider"><input type="range" id="wl-c1" min="0.01" max="0.95" step="0.01" value="0.2"><output id="wl-c1o">0.20</output></div></div>
+    <div class="ctl"><span>c₂ (curvature)</span>
+      <div class="slider"><input type="range" id="wl-c2" min="0.02" max="0.99" step="0.01" value="0.6"><output id="wl-c2o">0.60</output></div></div>
+    <div class="ctl"><span>view</span>
+      <button class="btn" id="wl-zoom" type="button" aria-pressed="false">Zoom out to α_B</button></div>
+  </section>
+
+  <div class="main">
+    <section class="plots" aria-label="Plot">
+      <svg id="wl-top" viewBox="0 0 760 420" role="img" aria-label="Plot of phi with the sufficient decrease and curvature conditions"></svg>
+      <div class="legend" id="wl-legend"></div>
+    </section>
+
+    <aside class="side">
+      <div class="arg" id="wl-arg"></div>
+      <div class="probe">
+        <h3>Probe at α = <span id="wl-pa">–</span></h3>
+        <table id="wl-ptable"></table>
+        <p class="hint">Drag across the plot to move the probe. Curvature holds when the probe's tangent is no steeper downhill than the orange gauge (slope c₂φ′(0)); the tangent turns red when it fails.</p>
+      </div>
+    </aside>
+  </div>
+</article>
+
+</section>
+</main>
+</div>
+
+<script>
+// Table of contents: highlight the section currently in view
+(() => {
+  const links = [...document.querySelectorAll(".toc a")];
+  const byId = Object.fromEntries(links.map(a => [a.getAttribute("href").slice(1), a]));
+  const secs = [...document.querySelectorAll("[data-toc]")];
+  const mark = () => {
+    let cur = secs[0];
+    for (const s of secs) if (s.getBoundingClientRect().top < window.innerHeight * 0.35) cur = s;
+    links.forEach(a => a.removeAttribute("aria-current"));
+    const a = byId[cur.id]; if (a) a.setAttribute("aria-current", "true");
+  };
+  addEventListener("scroll", mark, { passive: true }); addEventListener("resize", mark); mark();
+})();
+</script>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const r1 = 0.7, r2 = 1.6, r3 = 3.4, k = 0.35;
+const S = r1 + r2 + r3, PP = r1*r2 + r1*r3 + r2*r3, R = r1*r2*r3;
+const PRESETS = {
+  wells:  { label: "Two valleys", view: 4.0,
+            f: a => 1 + k*(a**4/4 - S*a**3/3 + PP*a*a/2 - R*a), df: a => k*(a-r1)*(a-r2)*(a-r3) },
+  ripple: { label: "Rippled", view: 3.6,
+            f: a => 1 - 1.2*a + 0.3*a*a + 0.12*Math.sin(6*a), df: a => -1.2 + 0.6*a + 0.72*Math.cos(6*a) },
+  levels: { label: "No minimizer", view: 6, inf: 0.3,
+            f: a => 0.3 + 0.7/(1+a), df: a => -0.7/((1+a)*(1+a)) },
+  quad:   { label: "Quadratic", view: 2.2,
+            f: a => 1 - 1.5*a + 0.9*a*a, df: a => -1.5 + 1.8*a },
+};
+for (const p of Object.values(PRESETS)) if (p.inf === undefined) {
+  let m = Infinity; for (let i = 0; i <= 40000; i++) m = Math.min(m, p.f(i * 0.002)); p.inf = m;
+}
+
+const st = { preset: "wells", c1: 0.2, c2: 0.6, zoom: false, focus: null, probe: null, xMax: 4, xTarget: 4 };
+let A = null;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function bisect(g, lo, hi) { // g(lo) < 0 <= g(hi)
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (g(m) < 0) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+function roots(g, a0, a1, n) {
+  const out = []; let pa = a0, pv = g(a0);
+  for (let i = 1; i <= n; i++) {
+    const a = a0 + (a1 - a0) * i / n, v = g(a);
+    if ((pv < 0) !== (v < 0)) out.push(pv < 0 ? bisect(g, pa, a) : bisect(x => -g(x), pa, a));
+    pa = a; pv = v;
+  }
+  return out;
+}
+
+function analyze() {
+  const P = PRESETS[st.preset], { f, df } = P, c1 = st.c1, c2 = st.c2;
+  const f0 = f(0), g0 = df(0), inf = P.inf;
+  const l = a => f0 + c1 * a * g0;
+  const aB = (f0 - inf) / (c1 * -g0);
+  const gap = a => f(a) - l(a);
+  let ap = null; const N = 8000, h = aB * 1.001 / N;
+  for (let i = 1; i <= N; i++) { const a = i * h; if (gap(a) >= 0) { ap = bisect(gap, a - h, a); break; } }
+  if (ap === null) ap = aB;
+  let app = roots(a => df(a) - c1 * g0, 1e-9, ap * 0.99999, 3000);
+  if (!app.length) app = [ap / 2];
+  const a2 = app[0];
+  const armijo = a => f(a) < l(a);
+  const wolfeAt = a => armijo(a) && df(a) > c2 * g0;
+  const strongAt = a => armijo(a) && Math.abs(df(a)) < c2 * Math.abs(g0);
+  const comp = test => {
+    if (!test(a2)) return null;
+    const d = Math.max(ap, 1) / 4000; let L = a2, Rr = a2;
+    while (L - d > 0 && test(L - d)) L -= d;
+    while (Rr + d < aB * 3 && test(Rr + d)) Rr += d;
+    return [Math.max(L, 0), Rr];
+  };
+  A = { f, df, f0, g0, inf, l, aB, ap, app, a2, armijo, wolfeAt, strongAt,
+        compW: comp(wolfeAt), compS: comp(strongAt), broken: c1 >= c2 };
+  const base = Math.max(P.view, ap * 1.3);
+  st.xTarget = st.zoom ? Math.max(base, aB * 1.12) : base;
+}
+
+function runs(test, x0, x1, n) {
+  const out = []; let start = null;
+  for (let i = 0; i <= n; i++) {
+    const a = x0 + (x1 - x0) * i / n, ok = a > 0 && test(a);
+    if (ok && start === null) start = a;
+    if ((!ok || i === n) && start !== null) { out.push([start, ok ? a : a - (x1 - x0) / n]); start = null; }
+  }
+  return out;
+}
+function niceStep(span, n) {
+  const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+}
+const fmt = (v, d = 3) => (Math.abs(v) < 1e-12 ? 0 : v).toFixed(d);
+
+function render() {
+  const { f, df, f0, g0, inf, l, aB, ap, app, a2 } = A;
+  const xMax = st.xMax, c1 = st.c1, c2 = st.c2;
+  const W = 760, H = 420, ml = 46, mr = 14, mt = 14, mb = 48;
+  const X = a => ml + (a / xMax) * (W - ml - mr);
+  const yb = H - mb;
+  let lo = inf; for (let i = 0; i <= 400; i++) lo = Math.min(lo, f(xMax * i / 400));
+  const span = f0 - lo; const hi = f0 + span * 0.14; lo = lo - span * 0.12;
+  const Y = v => mt + (hi - v) / (hi - lo) * (yb - mt);
+  const col = n => `var(--${n})`;
+  const pt = (a, v, c, r = 4.5) => `<circle cx="${X(a)}" cy="${Y(v)}" r="${r}" fill="${c}" stroke="var(--panel)" stroke-width="1.5"/>`;
+  const tag = (x, y, t, c, anchor = "middle") => `<text class="lbl" x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${t}</text>`;
+  const seg = (a, slope, half, cls, extra = "") => `<line class="${cls}" ${extra} x1="${X(a - half)}" y1="${Y(f(a) - slope*half)}" x2="${X(a + half)}" y2="${Y(f(a) + slope*half)}"/>`;
+  const half = xMax * 0.09;
+  const W1 = runs(A.wolfeAt, 0, xMax, 900), S1 = runs(A.strongAt, 0, xMax, 900);
+
+  let o = `<defs><clipPath id="wl-ct"><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${yb-mt}"/></clipPath>
+    <pattern id="wl-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="8" stroke="var(--bound)" stroke-width="2" stroke-opacity=".35"/></pattern></defs>`;
+  // grid + ticks
+  const xs = niceStep(xMax, 6);
+  for (let a = 0; a <= xMax + 1e-9; a += xs)
+    o += `<line class="gridl" x1="${X(a)}" x2="${X(a)}" y1="${mt}" y2="${yb}"/><text class="tick" x="${X(a)}" y="${yb + 16}" text-anchor="middle">${+a.toFixed(2)}</text>`;
+  const ys = niceStep(hi - lo, 5);
+  for (let v = Math.ceil(lo / ys) * ys; v <= hi; v += ys)
+    o += `<line class="gridl" x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+
+  o += `<g clip-path="url(#wl-ct)">`;
+  // [3] Wolfe set bands
+  o += `<g data-g="3">` + W1.map(([a, b]) => `<rect x="${X(a)}" y="${mt}" width="${X(b)-X(a)}" height="${yb-mt}" fill="var(--wolfe)" fill-opacity=".10"/>`).join("") + `</g>`;
+  // [1] bound region + inf line + armijo fill
+  o += `<g data-g="1">`;
+  if (X(aB) < W - mr) o += `<rect x="${X(aB)}" y="${mt}" width="${W - mr - X(aB)}" height="${yb-mt}" fill="url(#wl-hatch)"/>`;
+  o += `<line class="infl" x1="${ml}" x2="${W-mr}" y1="${Y(inf)}" y2="${Y(inf)}"/>`;
+  for (const [a, b] of runs(A.armijo, 0, xMax, 900)) {
+    let d = ""; const n = 80;
+    for (let i = 0; i <= n; i++) { const t = a + (b - a) * i / n; d += (i ? "L" : "M") + X(t) + "," + Y(f(t)); }
+    for (let i = n; i >= 0; i--) { const t = a + (b - a) * i / n; d += "L" + X(t) + "," + Y(l(t)); }
+    o += `<path d="${d}Z" fill="var(--armijo)" fill-opacity=".13"/>`;
+  }
+  o += `<line class="tan0" x1="${X(0)}" y1="${Y(f0)}" x2="${X(xMax)}" y2="${Y(f0 + g0 * xMax)}"/>`;
+  o += `<line class="lline" x1="${X(0)}" y1="${Y(f0)}" x2="${X(xMax)}" y2="${Y(l(xMax))}"/>`;
+  o += `</g>`;
+  // [2] secant + MVT tangents
+  o += `<g data-g="2"><line class="secant" x1="${X(0)}" y1="${Y(f0)}" x2="${X(ap)}" y2="${Y(l(ap))}"/>`;
+  app.forEach((a, i) => { o += seg(a, c1 * g0, xMax * 0.16, "mvtt", `stroke-opacity="${i ? .45 : 1}"`); });
+  o += `</g>`;
+  // phi
+  { let d = ""; const n = 700; for (let i = 0; i <= n; i++) { const a = xMax * i / n; d += (i ? "L" : "M") + X(a).toFixed(2) + "," + Y(f(a)).toFixed(2); } o += `<path class="phi" d="${d}"/>`; }
+  // probe + its tangent
+  if (st.probe !== null) {
+    const p = st.probe, okc = df(p) >= c2 * g0;
+    o += `<line class="probel" x1="${X(p)}" x2="${X(p)}" y1="${mt}" y2="${yb}"/>`;
+    o += seg(p, c2 * g0, half * 0.8, "gauge");
+    o += seg(p, df(p), half * 1.3, "", `stroke="${okc ? "var(--tan)" : "var(--bad)"}" stroke-width="2"`);
+    o += `<circle cx="${X(p)}" cy="${Y(f(p))}" r="4" fill="var(--fg)"/>`;
+  }
+  o += `</g>`;
+
+  // axes
+  o += `<line class="ax" x1="${ml}" x2="${W-mr}" y1="${yb}" y2="${yb}"/><line class="ax" x1="${ml}" x2="${ml}" y1="${mt}" y2="${yb}"/>`;
+  o += `<text class="axlbl" x="${(ml + W - mr) / 2}" y="${H - 6}" text-anchor="middle">step length α</text>`;
+  // strips just above the axis
+  o += `<g data-g="3">` + W1.map(([a, b]) => `<rect x="${X(a)}" y="${yb - 10}" width="${X(b)-X(a)}" height="5" fill="var(--wolfe)"/>`).join("")
+     + S1.map(([a, b]) => `<rect x="${X(a)}" y="${yb - 5}" width="${X(b)-X(a)}" height="5" fill="var(--strong)"/>`).join("") + `</g>`;
+
+  // markers + labels
+  o += `<g data-g="1">`;
+  if (X(aB) <= W - mr) o += pt(aB, inf, col("bound")) + tag(X(aB), Y(inf) - 10, "α_B", col("muted"));
+  o += tag(W - mr - 4, Y(inf) - 6, "inf φ", col("muted"), "end");
+  if (X(ap) <= W - mr) o += pt(ap, f(ap), col("armijo"), 5) + tag(X(ap) + 9, Y(f(ap)) - 9, "α′", col("armijo"), "start");
+  o += `</g><g data-g="2">`;
+  app.forEach((a, i) => { o += pt(a, f(a), A.broken && !i ? col("bad") : col("mvt"), i ? 3.5 : 5); });
+  o += tag(X(a2), Y(f(a2)) + 22, "α″", A.broken ? col("bad") : col("mvt"));
+  o += `</g>`;
+  o += pt(0, f0, col("phi"), 4);
+  const svg = $("#wl-top");
+  svg.innerHTML = o;
+  if (st.focus) svg.dataset.focus = st.focus; else delete svg.dataset.focus;
+  renderProbe();
+}
+
+function renderProbe() {
+  const a = st.probe; if (a === null) return;
+  const { f, df, l, g0 } = A, c2 = st.c2;
+  const pill = ok => `<span class="pill ${ok ? "ok" : "no"}">${ok ? "holds" : "fails"}</span>`;
+  const arm = f(a) <= l(a), cur = df(a) >= c2 * g0, str = Math.abs(df(a)) <= c2 * Math.abs(g0);
+  $("#wl-pa").textContent = fmt(a);
+  $("#wl-ptable").innerHTML = `
+    <tr><td>φ(α) ≤ l(α)<br><span style="color:var(--muted)">${fmt(f(a))} vs ${fmt(l(a))}</span></td><td>${pill(arm)}</td></tr>
+    <tr><td>φ′(α) ≥ c₂φ′(0)<br><span style="color:var(--muted)">${fmt(df(a))} vs ${fmt(c2*g0)}</span></td><td>${pill(cur)}</td></tr>
+    <tr><td>|φ′(α)| ≤ c₂|φ′(0)|<br><span style="color:var(--muted)">${fmt(Math.abs(df(a)))} vs ${fmt(c2*Math.abs(g0))}</span></td><td>${pill(str)}</td></tr>
+    <tr><td><b>Wolfe</b> / <b>strong</b></td><td>${pill(arm && cur)} ${pill(arm && str)}</td></tr>`;
+}
+
+function argText() {
+  const { broken, compW } = A;
+  $("#wl-arg").innerHTML = `
+    <h2>Why it works · hover a step</h2>
+    <div class="st" tabindex="0" data-f="1"><b>1. The line crosses φ</b>
+      φ starts below <span style="color:var(--armijo)">l</span> (it falls faster) and ends above it (φ is bounded below, l is not). The first crossing <span style="color:var(--armijo)">α′</span> bounds the sufficient-decrease region.</div>
+    <div class="st" tabindex="0" data-f="2"><b>2. A tangent parallel to l</b>
+      On [0, α′], l is a <span style="color:var(--mvt)">secant</span> of φ, so the mean value theorem gives <span style="color:var(--mvt)">α″</span> with slope c₁φ′(0). Since c₁ &lt; c₂, that slope is flatter than the <span style="color:var(--curv)">gauge</span>: curvature holds.</div>
+    <div class="st" tabindex="0" data-f="3"><b>3. Continuity gives an interval</b>
+      Both conditions hold strictly at α″, so they survive small moves: the <span style="color:var(--wolfe)">green interval</span>. The slope there is also small in magnitude, so strong Wolfe holds too.</div>
+    ${broken ? `<p class="warn">c₁ ≥ c₂: now c₁φ′(0) ≤ c₂φ′(0), so α″ fails the curvature test and the proof breaks.</p>` : ""}`;
+  document.querySelectorAll("#wl-arg .st[data-f]").forEach(p => {
+    const on = () => { st.focus = p.dataset.f; $("#wl-top").dataset.focus = st.focus; };
+    const off = () => { st.focus = null; delete $("#wl-top").dataset.focus; };
+    p.addEventListener("mouseenter", on); p.addEventListener("mouseleave", off);
+    p.addEventListener("focus", on); p.addEventListener("blur", off);
+  });
+}
+
+function legend() {
+  const items = [
+    ["φ(α)", `<line x1="1" y1="5" x2="25" y2="5" stroke="var(--phi)" stroke-width="2.4"/>`],
+    ["l(α): slope c₁φ′(0)", `<line x1="1" y1="5" x2="25" y2="5" stroke="var(--armijo)" stroke-width="2"/>`],
+    ["tangent at 0", `<line x1="1" y1="5" x2="25" y2="5" stroke="var(--bound)" stroke-width="1.4" stroke-dasharray="5 4"/>`],
+    ["probe tangent: slope φ′(α) (red if curvature fails)", `<line x1="1" y1="5" x2="25" y2="5" stroke="var(--tan)" stroke-width="2"/>`],
+    ["gauge: slope c₂φ′(0)", `<line x1="3" y1="5" x2="23" y2="5" stroke="var(--curv)" stroke-width="3" stroke-linecap="round"/>`],
+    ["mean-value point α″", `<circle cx="13" cy="5" r="4" fill="var(--mvt)"/>`],
+    ["Wolfe", `<rect x="1" y="2" width="24" height="6" fill="var(--wolfe)"/>`],
+    ["strong Wolfe", `<rect x="1" y="2" width="24" height="6" fill="var(--strong)"/>`],
+  ];
+  $("#wl-legend").innerHTML = items.map(([t, s]) => `<span><svg viewBox="0 0 26 10" aria-hidden="true">${s}</svg>${t}</span>`).join("");
+}
+
+function update(resetProbe) {
+  analyze();
+  if (resetProbe || st.probe === null || st.probe > st.xTarget) st.probe = A.a2;
+  argText();
+  animate();
+}
+let raf = null;
+function animate() {
+  if (raf) cancelAnimationFrame(raf);
+  const tick = () => {
+    const d = st.xTarget - st.xMax;
+    if (reduce || Math.abs(d) < 1e-3) { st.xMax = st.xTarget; render(); raf = null; return; }
+    st.xMax += d * 0.2; render(); raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+const pres = $("#wl-presets");
+for (const [key, p] of Object.entries(PRESETS)) {
+  const b = document.createElement("button"); b.textContent = p.label; b.type = "button";
+  b.setAttribute("aria-pressed", String(key === st.preset));
+  b.onclick = () => { st.preset = key; pres.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); update(true); };
+  pres.appendChild(b);
+}
+const c1 = $("#wl-c1"), c2 = $("#wl-c2"), zoom = $("#wl-zoom");
+c1.oninput = () => { st.c1 = +c1.value; $("#wl-c1o").textContent = st.c1.toFixed(2); update(true); };
+c2.oninput = () => { st.c2 = +c2.value; $("#wl-c2o").textContent = st.c2.toFixed(2); update(false); };
+zoom.onclick = () => { st.zoom = !st.zoom; zoom.setAttribute("aria-pressed", String(st.zoom)); update(false); };
+
+const svg = $("#wl-top");
+const setFromEvent = e => {
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  st.probe = Math.min(st.xMax, Math.max(1e-4, (p.x - 46) / (760 - 46 - 14) * st.xMax)); render();
+};
+svg.addEventListener("pointerdown", e => { svg.setPointerCapture(e.pointerId); setFromEvent(e); });
+svg.addEventListener("pointermove", e => { if (svg.hasPointerCapture(e.pointerId)) setFromEvent(e); });
+
+legend();
+analyze(); st.xMax = st.xTarget; st.probe = A.a2;
+argText(); render();
+})();
+</script>
