@@ -111,6 +111,14 @@ button:focus-visible, input:focus-visible, .arg .st:focus-visible { outline: 2px
 .mvtt { fill: none; stroke: var(--mvt); stroke-width: 2; }
 .infl { stroke: var(--bound); stroke-width: 1.4; stroke-dasharray: 2 4; }
 .probel { stroke: var(--fg); stroke-width: 1; stroke-opacity: .5; }
+.handle { cursor: ns-resize; }
+.plots svg.zt { cursor: default; }
+.readout { font: 13px var(--f-mono); padding: 10px 6px 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-variant-numeric: tabular-nums; }
+.arg.notes { gap: 8px; font-size: 14px; }
+.arg.notes h2 { margin: 6px 0 0; }
+.arg.notes h2:first-child { margin-top: 0; }
+.arg.notes p { margin: 0; }
+.sw { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
 svg g[data-g] { transition: opacity .2s; }
 svg[data-focus] g[data-g] { opacity: .12; }
 svg[data-focus="1"] g[data-g~="1"], svg[data-focus="2"] g[data-g~="2"], svg[data-focus="3"] g[data-g~="3"] { opacity: 1; }
@@ -125,6 +133,7 @@ svg[data-focus="1"] g[data-g~="1"], svg[data-focus="2"] g[data-g~="2"], svg[data
     <li class="ch"><a href="#ch3">3 · Line Search Methods</a>
       <ol>
         <li><a href="#wolfe-existence"><span class="tag">Lemma 3.1</span>Wolfe Existence</a></li>
+        <li><a href="#zoutendijk"><span class="tag">Theorem 3.2</span>Zoutendijk</a></li>
       </ol>
     </li>
   </ol>
@@ -171,6 +180,59 @@ svg[data-focus="1"] g[data-g~="1"], svg[data-focus="2"] g[data-g~="2"], svg[data
   </div>
 </article>
 
+<article class="result" id="zoutendijk" data-toc>
+  <header>
+    <div class="eyebrow">Theorem 3.2 · p. 38</div>
+    <h3>Zoutendijk</h3>
+    <p class="statement">If <b>f is bounded below</b>, <b>∇f is L-Lipschitz</b> near the level set {f ≤ f(x₀)}, every <b>p<sub>k</sub> is a descent direction</b> and every
+      <b>α<sub>k</sub> satisfies the Wolfe conditions</b>, then Σ<sub>k</sub> cos²θ<sub>k</sub> ‖∇f<sub>k</sub>‖² &lt; ∞, where θ<sub>k</sub> is the angle between p<sub>k</sub> and −∇f<sub>k</sub>.
+      Plotted: the slope along the search line, φ′(α) = ∇f(x<sub>k</sub> + αp<sub>k</sub>)ᵀp<sub>k</sub>.</p>
+  </header>
+
+  <section class="controls" aria-label="Controls">
+    <div class="ctl"><span>L (Lipschitz constant)</span>
+      <div class="slider"><input type="range" id="zt-L" min="0.2" max="3" step="0.05" value="1"><output id="zt-Lo">1.00</output></div></div>
+    <div class="ctl"><span>‖p‖</span>
+      <div class="slider"><input type="range" id="zt-P" min="0.4" max="1.6" step="0.05" value="0.9"><output id="zt-Po">0.90</output></div></div>
+    <div class="ctl"><span>c₂ (curvature)</span>
+      <div class="slider"><input type="range" id="zt-C" min="0.05" max="0.95" step="0.01" value="0.6"><output id="zt-Co">0.60</output></div></div>
+    <div class="ctl"><span>slope curve</span>
+      <div class="seg"><button type="button" id="zt-tight">Tightest case</button><button type="button" id="zt-rand">Random</button></div></div>
+  </section>
+
+  <div class="main">
+    <section class="plots" aria-label="Plot">
+      <svg id="zt-plot" class="zt" viewBox="0 0 760 440" role="img" aria-label="Slope of phi inside the Lipschitz cone, with the curvature target and minimum step"></svg>
+      <div class="readout" id="zt-ro"></div>
+      <div class="legend">
+        <span><svg viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="var(--phi)" stroke-width="2.4"/></svg>φ′(α), drag the dots</span>
+        <span><svg viewBox="0 0 26 10" aria-hidden="true"><rect x="1" y="1" width="24" height="8" fill="var(--armijo)" fill-opacity=".25"/></svg>Lipschitz cone, edges ±L‖p‖²</span>
+        <span><svg viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="var(--curv)" stroke-width="2"/></svg>curvature target c₂φ′(0)</span>
+        <span><svg viewBox="0 0 26 10" aria-hidden="true"><rect x="1" y="1" width="24" height="8" fill="var(--bad)" fill-opacity=".2"/></svg>too short: α &lt; α_min</span>
+        <span><svg viewBox="0 0 26 10" aria-hidden="true"><circle cx="13" cy="5" r="4" fill="var(--wolfe)"/></svg>first time φ′ reaches the target</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="arg notes">
+        <h2>What you're looking at</h2>
+        <p>The black curve is the slope along the search line, φ′(α) = ∇f(x + αp)ᵀp. It starts negative because p is a descent direction. <b>Drag the dots</b> to reshape it.</p>
+        <h2>The cone</h2>
+        <p><span class="sw" style="background:var(--armijo)"></span>Lipschitz ∇f means φ′ can change by at most L‖p‖² per unit of α. So φ′ is trapped in a cone opening from φ′(0). The dots can't push it outside.</p>
+        <h2>The target</h2>
+        <p><span class="sw" style="background:var(--curv)"></span>The curvature condition asks for φ′(α) ≥ c₂φ′(0): the slope must climb by (1 − c₂)|φ′(0)|.</p>
+        <h2>The minimum step</h2>
+        <p><span class="sw" style="background:var(--bad)"></span>The fastest climb runs along the cone's top edge, which meets the target at α_min. Left of it, no allowed slope reaches the target, so every acceptable step is at least α_min.</p>
+        <p><span class="sw" style="background:var(--wolfe)"></span>The green dot is where your curve first reaches the target. It never lands in the red zone. <b>Tightest case</b> rides the top edge (a quadratic with curvature L‖p‖²) and hits exactly α_min, so the bound can't be improved.</p>
+        <h2>Try</h2>
+        <p>Raise L or ‖p‖: the cone widens and α_min shrinks. Raise c₂: the target moves up and α_min grows. The bottom edge never matters; only the cap on how fast the slope rises does.</p>
+        <h2>Rest of the proof</h2>
+        <p>Armijo with α ≥ α_min gives a decrease of at least c·cos²θ‖∇f‖² per step, with c = c₁(1 − c₂)/L. The decreases telescope to at most f(x₀) − inf f, so Σ cos²θ<sub>k</sub>‖∇f<sub>k</sub>‖² &lt; ∞. If cos θ<sub>k</sub> ≥ δ &gt; 0, then ‖∇f<sub>k</sub>‖ → 0.</p>
+      </div>
+    </aside>
+  </div>
+</article>
+
 </section>
 </main>
 </div>
@@ -188,6 +250,85 @@ svg[data-focus="1"] g[data-g~="1"], svg[data-focus="2"] g[data-g~="2"], svg[data
     const a = byId[cur.id]; if (a) a.setAttribute("aria-current", "true");
   };
   addEventListener("scroll", mark, { passive: true }); addEventListener("resize", mark); mark();
+})();
+</script>
+
+<script>
+// Theorem 3.2: Lipschitz cone in slope space forces a minimum step
+(() => {
+const $ = s => document.querySelector(s);
+const W = 760, H = 440, ml = 50, mr = 16, mt = 16, mb = 44;
+const XMAX = 2.4, YMIN = -2.6, YMAX = 1.0, G0 = -1, N = 12, DA = XMAX / N;
+const X = a => ml + a / XMAX * (W - ml - mr), Y = v => mt + (YMAX - v) / (YMAX - YMIN) * (H - mt - mb);
+const st = { L: 1, P: 0.9, c2: 0.6, ys: [] };
+const M = () => st.L * st.P * st.P;
+const tag = (x, y, t, c, anchor = "start") => `<text class="lbl" x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${t}</text>`;
+
+function clampFrom(i0) {
+  const m = M() * DA; st.ys[0] = G0;
+  for (let i = Math.max(1, i0); i <= N; i++) st.ys[i] = Math.min(st.ys[i-1] + m, Math.max(st.ys[i-1] - m, st.ys[i]));
+}
+function randomCurve() {
+  st.ys = [G0]; let v = G0;
+  for (let i = 1; i <= N; i++) { v += (Math.random() * 1.15 - 0.35) * M() * DA; st.ys.push(v); }
+  clampFrom(1);
+}
+function tight() { st.ys = Array.from({ length: N + 1 }, (_, i) => G0 + M() * i * DA); }
+
+function render() {
+  const m = M(), tgt = st.c2 * G0, amin = (1 - st.c2) * Math.abs(G0) / m, yb = H - mb;
+  let o = `<defs><clipPath id="zt-cp"><rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${yb-mt}"/></clipPath></defs>`;
+  for (let a = 0; a <= XMAX + 1e-9; a += 0.4) o += `<line class="gridl" x1="${X(a)}" x2="${X(a)}" y1="${mt}" y2="${yb}"/><text class="tick" x="${X(a)}" y="${yb+16}" text-anchor="middle">${+a.toFixed(1)}</text>`;
+  for (let v = -2.5; v <= YMAX; v += 0.5) o += `<line class="gridl" x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  o += `<g clip-path="url(#zt-cp)">`;
+  o += `<rect x="${X(0)}" y="${mt}" width="${X(amin)-X(0)}" height="${yb-mt}" fill="var(--bad)" fill-opacity=".09"/>`;
+  o += `<path d="M${X(0)},${Y(G0)} L${X(XMAX)},${Y(G0 + m*XMAX)} L${X(XMAX)},${Y(G0 - m*XMAX)} Z" fill="var(--armijo)" fill-opacity=".09"/>`;
+  o += `<line x1="${X(0)}" y1="${Y(G0)}" x2="${X(XMAX)}" y2="${Y(G0 + m*XMAX)}" stroke="var(--armijo)" stroke-width="2.2"/>`;
+  o += `<line x1="${X(0)}" y1="${Y(G0)}" x2="${X(XMAX)}" y2="${Y(G0 - m*XMAX)}" stroke="var(--armijo)" stroke-width="1.4" stroke-dasharray="5 4" stroke-opacity=".7"/>`;
+  o += `<line class="ax" x1="${ml}" x2="${W-mr}" y1="${Y(0)}" y2="${Y(0)}" stroke-opacity=".6"/>`;
+  o += `<line x1="${ml}" x2="${W-mr}" y1="${Y(tgt)}" y2="${Y(tgt)}" stroke="var(--curv)" stroke-width="2"/>`;
+  o += `<line x1="${X(0)+10}" x2="${X(0)+10}" y1="${Y(G0)}" y2="${Y(tgt)}" stroke="var(--curv)" stroke-width="1.5"/>`;
+  o += `<path d="${st.ys.map((v, i) => (i ? "L" : "M") + X(i*DA) + "," + Y(v)).join("")}" fill="none" stroke="var(--phi)" stroke-width="2.4"/>`;
+  let hit = null;
+  for (let i = 1; i <= N && hit === null; i++) {
+    const y0 = st.ys[i-1], y1 = st.ys[i];
+    if (y0 < tgt && y1 >= tgt) hit = (i - 1 + (tgt - y0) / (y1 - y0)) * DA;
+  }
+  if (hit !== null) o += `<line x1="${X(hit)}" x2="${X(hit)}" y1="${Y(tgt)}" y2="${yb}" stroke="var(--wolfe)" stroke-dasharray="3 3"/><circle cx="${X(hit)}" cy="${Y(tgt)}" r="6" fill="var(--wolfe)" stroke="var(--panel)" stroke-width="2"/>`;
+  o += `</g>`;
+  if (amin <= XMAX) o += `<line x1="${X(amin)}" x2="${X(amin)}" y1="${mt}" y2="${yb}" stroke="var(--bad)" stroke-width="1.5"/>
+    <circle cx="${X(amin)}" cy="${Y(tgt)}" r="5" fill="var(--armijo)" stroke="var(--panel)" stroke-width="2"/>` + tag(X(amin), mt + 14, "α_min", "var(--bad)", "middle");
+  o += tag((X(0) + Math.min(X(amin), X(XMAX))) / 2, yb - 8, "too short", "var(--bad)", "middle");
+  o += tag(W - mr - 4, Y(tgt) - 6, "target c₂φ′(0)", "var(--curv)", "end");
+  o += tag(X(0) + 16, (Y(G0) + Y(tgt)) / 2 + 4, "climb", "var(--curv)");
+  const la = Math.min(XMAX * 0.8, (YMAX - 0.15 - G0) / m);
+  o += tag(X(la), Y(G0 + m * la) - 8, "slope +L‖p‖²", "var(--armijo)", "middle");
+  o += tag(X(0) + 8, Y(G0) + 18, "φ′(0)", "var(--fg)");
+  o += `<line class="ax" x1="${ml}" x2="${W-mr}" y1="${yb}" y2="${yb}"/><line class="ax" x1="${ml}" x2="${ml}" y1="${mt}" y2="${yb}"/>`;
+  o += `<text class="axlbl" x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle">step length α</text>`;
+  o += `<text class="axlbl" transform="translate(14 ${(mt+yb)/2}) rotate(-90)" text-anchor="middle">slope φ′(α)</text>`;
+  for (let i = 1; i <= N; i++) o += `<circle class="handle" data-i="${i}" cx="${X(i*DA)}" cy="${Y(st.ys[i])}" r="7" fill="var(--panel)" stroke="var(--phi)" stroke-width="2"/>`;
+  $("#zt-plot").innerHTML = o;
+  $("#zt-ro").innerHTML = `<span>L‖p‖² = ${m.toFixed(2)}</span><span>climb = ${((1-st.c2)*Math.abs(G0)).toFixed(2)}</span>
+    <span style="color:var(--bad)">α_min = climb / L‖p‖² = ${amin.toFixed(3)}</span>
+    <span style="color:var(--wolfe)">first hit = ${hit === null ? "off-screen" : hit.toFixed(3)}</span>`;
+}
+
+const svg = $("#zt-plot"); let drag = null;
+const toV = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse()); return YMAX - (q.y - mt) / (H - mt - mb) * (YMAX - YMIN); };
+svg.addEventListener("pointerdown", e => { const i = e.target.dataset && e.target.dataset.i; if (i) { drag = +i; svg.setPointerCapture(e.pointerId); } });
+svg.addEventListener("pointermove", e => {
+  if (drag === null) return;
+  const m = M() * DA;
+  st.ys[drag] = Math.min(st.ys[drag-1] + m, Math.max(st.ys[drag-1] - m, toV(e)));
+  clampFrom(drag + 1); render();
+});
+svg.addEventListener("pointerup", () => { drag = null; });
+const bind = (id, key) => { const el = $(id), out = $(id + "o"); el.oninput = () => { st[key] = +el.value; out.textContent = st[key].toFixed(2); clampFrom(1); render(); }; };
+bind("#zt-L", "L"); bind("#zt-P", "P"); bind("#zt-C", "c2");
+$("#zt-tight").onclick = () => { tight(); render(); };
+$("#zt-rand").onclick = () => { randomCurve(); render(); };
+st.ys = [G0, -1.15, -1.2, -1.05, -0.8, -0.7, -0.75, -0.55, -0.3, -0.2, 0, 0.15, 0.2]; clampFrom(1); render();
 })();
 </script>
 
