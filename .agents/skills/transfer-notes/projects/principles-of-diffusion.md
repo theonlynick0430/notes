@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Annotated PDF | `principles_gen_models/v1_annotated.pdf` (arXiv 2510.21890 **v1**) |
-| Source dir | `principles_gen_models/arXiv-2510.21890v3/` (**v3** tex) |
+| Annotated PDF | `gen_models/v1_annotated.pdf` (arXiv 2510.21890 **v1**) |
+| Source dir | `gen_models/arXiv-2510.21890v3/` (**v3** tex) |
 | Main file | `main_v2.tex` → `build/main_v2.pdf` |
 | Macro file | `math_commands.tex` (note macros already defined, lines ~580–587); `cancel` loaded in `main_v2.tex` |
 | Page offset | v1 PDF index ≈ printed page + 9 |

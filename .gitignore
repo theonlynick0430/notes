@@ -41,4 +41,4 @@ build/
 *.dvi
 
 # Compiled PDF of the main document (source figures in Images/ are kept)
-/principles_gen_models/arXiv-2510.21890v3/main_v2.pdf
+/gen_models/arXiv-2510.21890v3/main_v2.pdf
