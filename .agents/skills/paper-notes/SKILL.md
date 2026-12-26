@@ -1,6 +1,6 @@
 ---
 name: paper-notes
-description: Keep Nikhil's daily paper-reading log in the LaTeX project `paper_notes/`. Use when he shares a paper's website and/or arXiv link to start a new entry (create the header immediately), or after discussing a paper to fill in its Insights, Questions, and Future Directions sections.
+description: Keep Nikhil's daily paper-reading log in the LaTeX project `paper_notes/`. Use when Nikhil shares a paper's website and/or arXiv link to start a new entry (create the header immediately), or asks to add a point from the discussion to a paper's Insights, Questions or Future Directions.
 ---
 
 # paper-notes
@@ -10,7 +10,7 @@ One LaTeX project, `paper_notes/` (repo root), one entry per paper.
 - `preamble.tex` — packages, the `\paper` header macro, section macros, math shorthands (`\R \E \N \KL \diff \argmin \argmax \Tr \Cov \Var`). Add new shorthands here, not in entries.
 - `papers/YYYY-MM-DD_<slug>.tex` — one file per paper. Slug = arXiv id (e.g. `2510.21890`), or a short kebab-case title if there is none.
 
-## Phase 1 — header (do this immediately when given links)
+## New entry (do this immediately when given links)
 1. Get the title: for an arXiv link/id, query `https://export.arxiv.org/api/query?id_list=<id>` and take the entry's `<title>`
    (collapse whitespace). Otherwise read it from the website. If neither works, ask for it. Strip the version
    suffix (`v2`) from the id. Escape LaTeX specials in the title (`& % $ # _ { }`); put math in `$...$`.
@@ -23,9 +23,8 @@ One LaTeX project, `paper_notes/` (repo root), one entry per paper.
    and add `\input{papers/<date>_<slug>}` on its own line directly above `% ENTRIES-END` in `main.tex`.
 5. Reply in one line: title + file path. Then discuss the paper normally.
 
-## Phase 2 — sections (when asked to write/update the notes after discussion)
-Append to the entry file, in this order, **only the sections he actually gave content for** (omit empty ones,
-never invent content):
+## Sections
+During the discussion, Nikhil picks points to add to one of three sections, kept in this order:
 ```latex
 \insights
 \begin{itemize}
@@ -42,31 +41,22 @@ never invent content):
   \item ...
 \end{itemize}
 ```
-- Source the bullets from what Nikhil said in the discussion. Your own explanations count only where he agreed with
-  or adopted them. If unsure which section a point belongs in, pick the closest and mention it in one line.
-- **One bullet per insight/question/direction.** Related sub-points of one idea (e.g. a theorem's goal, proof and
-  notation) go in the same bullet, in that order: goal first, then proof. 2–5 sentences max (plus at most one key
-  display equation). No sub-bullets.
-- **Concise and informal, but easy to read:**
-  1. As concise as possible without becoming hard to read. Cut descriptive filler and side results; ideas must stay
-     unambiguous.
-  2. Sentences can be informal (short, abrupt, incomplete is fine).
-  3. Abbreviations are recommended (GT, obs, thm, w/, vs.) but shouldn't be abused.
-  4. Symbols are recommended, especially for inputs, models and outputs (e.g. obs $o_t$, policy $\pi_\theta$, action
-     chunk $a_{t:t+H}$), but shouldn't be abused (no chains of parentheses, semicolons, `=` and arrows that make a
-     bullet read like a code comment).
-- **Only what he asked for:** drop points he says to remove.
-- **Proofs are exempt from concision:** fully explicit, every step written out (no "it follows"), one step per
-  `align*` line with its reason in a right-hand column after the step (`&& \text{(by def.\ of $f$)}`), not on the sign.
-  Write "by def." for definitions and "asm.\ X" only for the paper's actual assumptions. End with
-  $\blacksquare$.
-- On repeat calls, merge into existing sections (add bullets; edit a bullet only if he revised that point) rather than duplicating them.
+- Add only what Nikhil explicitly asks for, to the section Nikhil names.
+- One bullet per insight / question / direction. No sub-bullets.
+- A section exists only while it has bullets: remove unused sections from the entry.
 
-## Math
-He can't type math in prompts, so translate his plain-text descriptions into proper LaTeX whenever a note refers to
-something specific — e.g. "expected value of log p theta of x given z" → $\E_{q(z\mid x)}[\log p_\theta(x\mid z)]$,
-"KL between q and p" → $\KL(q\,\|\,p)$. Use the paper's own notation where you know it. Inline `$...$` for short
-expressions; `\[ ... \]` or `align*` for equations/derivations. Don't force math onto purely conceptual points.
+## Writing notes
+- **Concise:** short, incomplete sentences are good. Abbreviations (GT, obs, thm, w/, vs.) and symbols are
+  recommended; symbols match the paper's notation where possible.
+- **Easy to digest:** don't abuse punctuation, abbreviations or symbols when it makes a bullet hard to read.
+- **Complete:** never omit technical details or math for brevity.
+- **Math from plain text:** Nikhil can't type equations or symbols in prompts, so translate plain-text
+  descriptions into LaTeX in the paper's notation — e.g. "expected value of log p theta of x given z" →
+  $\E_{q(z\mid x)}[\log p_\theta(x\mid z)]$, "KL between q and p" → $\KL(q\,\|\,p)$. Inline `$...$` for short
+  expressions; `\[ ... \]` or `align*` for equations/derivations.
+- **Proofs are fully explicit:** every step written out (no "it follows"), one step per `align*` line with its
+  reason in a right-hand column after the step (`&& \text{(by def.\ of $f$)}`), not on the sign. Write "by def."
+  for definitions and "asm.\ X" only for the paper's actual assumptions. End with $\blacksquare$.
 
 ## Build
 If LaTeX is installed: from `paper_notes/`, `latexmk -pdf -interaction=nonstopmode -file-line-error -outdir=build main.tex`
